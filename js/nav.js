@@ -326,6 +326,69 @@
           </div>\
         </div>\
       </div>\
+      <div class="nav-divider"></div>\
+      <div class="nav-raid-group" id="nav-raid-ba">\
+        <div class="nav-raid-header nav-raid-toggle"><span>Baldesion Arsenal</span><span class="nav-raid-chevron">&#9656;</span></div>\
+        <div class="nav-raid-pages">\
+          <div class="nav-section">\
+            <div class="nav-section-label nav-section-toggle"><span class="nav-badge boss">Boss 1 (West)</span><span class="nav-chevron">&#9656;</span></div>\
+            <a href="/ba/art" class="nav-page-link"><span>Art</span></a>\
+            <div class="nav-sub-links">\
+              <a href="/ba/art#overview" class="nav-sub-link"><span>Overview</span></a>\
+              <a href="/ba/art#core-attacks" class="nav-sub-link"><span>Thricecull &amp; Acallam na Senorach</span></a>\
+              <a href="/ba/art#mythcall" class="nav-sub-link"><span>Legendcarver, Legendspinner &amp; Mythcall</span></a>\
+              <a href="/ba/art#legendary-geas" class="nav-sub-link"><span>Legendary Geas &amp; Defilers\' Deserts</span></a>\
+              <a href="/ba/art#pitfall-piercing-dark" class="nav-sub-link"><span>Pitfall &amp; Piercing Dark</span></a>\
+            </div>\
+          </div>\
+          <div class="nav-section">\
+            <div class="nav-section-label nav-section-toggle"><span class="nav-badge boss">Boss 1 (East)</span><span class="nav-chevron">&#9656;</span></div>\
+            <a href="/ba/owain" class="nav-page-link"><span>Owain</span></a>\
+            <div class="nav-sub-links">\
+              <a href="/ba/owain#overview" class="nav-sub-link"><span>Overview</span></a>\
+              <a href="/ba/owain#core-attacks" class="nav-sub-link"><span>Thricecull &amp; Acallam na Senorach</span></a>\
+              <a href="/ba/owain#elemental-magicks" class="nav-sub-link"><span>Elemental Shift, Mythcall &amp; Elemental Magicks</span></a>\
+              <a href="/ba/owain#ivory-palm" class="nav-sub-link"><span>Ivory Palm</span></a>\
+              <a href="/ba/owain#spiritcull-imbas" class="nav-sub-link"><span>Spiritcull, Legendary Imbas &amp; Piercing Light</span></a>\
+            </div>\
+          </div>\
+          <div class="nav-section">\
+            <div class="nav-section-label nav-section-toggle"><span class="nav-badge boss">Boss 2</span><span class="nav-chevron">&#9656;</span></div>\
+            <a href="/ba/raiden" class="nav-page-link"><span>Raiden</span></a>\
+            <div class="nav-sub-links">\
+              <a href="/ba/raiden#overview" class="nav-sub-link"><span>Overview</span></a>\
+              <a href="/ba/raiden#core-attacks" class="nav-sub-link"><span>Spirits of the Fallen, Shingan &amp; Thundercall</span></a>\
+              <a href="/ba/raiden#ame-no-sakahoko" class="nav-sub-link"><span>Ame-no-Sakahoko &amp; Whirling Zantetsuken</span></a>\
+              <a href="/ba/raiden#lateral-zantetsuken" class="nav-sub-link"><span>Lateral Zantetsuken &amp; Ball Lightning</span></a>\
+              <a href="/ba/raiden#lancing-bolts" class="nav-sub-link"><span>Lancing Bolts &amp; Ultimate Zantetsuken</span></a>\
+              <a href="/ba/raiden#arena-hazards" class="nav-sub-link"><span>Cloud to Ground, Bitter Barbs &amp; Booming Lament</span></a>\
+            </div>\
+          </div>\
+          <div class="nav-section">\
+            <div class="nav-section-label nav-section-toggle"><span class="nav-badge boss">Boss 3</span><span class="nav-chevron">&#9656;</span></div>\
+            <a href="/ba/absolute-virtue" class="nav-page-link"><span>Absolute Virtue</span></a>\
+            <div class="nav-sub-links">\
+              <a href="/ba/absolute-virtue#overview" class="nav-sub-link"><span>Overview</span></a>\
+              <a href="/ba/absolute-virtue#eidos" class="nav-sub-link"><span>Eidos, Meteor &amp; Auroral Wind</span></a>\
+              <a href="/ba/absolute-virtue#hostile-aspect" class="nav-sub-link"><span>Hostile Aspect</span></a>\
+              <a href="/ba/absolute-virtue#impact-stream" class="nav-sub-link"><span>Impact Stream &amp; Explosive Impulse</span></a>\
+              <a href="/ba/absolute-virtue#turbulent-aether" class="nav-sub-link"><span>Turbulent Aether &amp; Medusa Javelin</span></a>\
+              <a href="/ba/absolute-virtue#call-wyvern" class="nav-sub-link"><span>Call Wyvern (Aern\'s Wynav)</span></a>\
+            </div>\
+          </div>\
+          <div class="nav-section">\
+            <div class="nav-section-label nav-section-toggle"><span class="nav-badge boss">Boss 4</span><span class="nav-chevron">&#9656;</span></div>\
+            <a href="/ba/proto-ozma" class="nav-page-link"><span>Proto-Ozma</span></a>\
+            <div class="nav-sub-links">\
+              <a href="/ba/proto-ozma#overview" class="nav-sub-link"><span>Overview</span></a>\
+              <a href="/ba/proto-ozma#sphere-black-hole" class="nav-sub-link"><span>Sphere Form &amp; Black Hole</span></a>\
+              <a href="/ba/proto-ozma#star-form" class="nav-sub-link"><span>Star Form (Stellation)</span></a>\
+              <a href="/ba/proto-ozma#cube-form" class="nav-sub-link"><span>Cube Form</span></a>\
+              <a href="/ba/proto-ozma#pyramid-form" class="nav-sub-link"><span>Pyramid Form</span></a>\
+            </div>\
+          </div>\
+        </div>\
+      </div>\
     </div>\
   </nav>';
 
@@ -339,13 +402,14 @@
   var inFTB = window.location.pathname.indexOf('/ftb/') !== -1;
   var inFTM = window.location.pathname.indexOf('/ftm/') !== -1;
   var inCOD = window.location.pathname.indexOf('/chaotic/') !== -1;
+  var inBA = window.location.pathname.indexOf('/ba/') !== -1;
   if (isFile) {
-    var prefix = (inFTB || inFTM || inCOD) ? '../' : './';
+    var prefix = (inFTB || inFTM || inCOD || inBA) ? '../' : './';
     navHTML = navHTML
       .replace('href="/" class="nav-home-link"', 'href="' + prefix + 'index.html" class="nav-home-link"')
       .replace('href="/signups" class="nav-home-link"', 'href="' + prefix + 'signups.html" class="nav-home-link"')
       .replace('href="/profile" class="nav-home-link"', 'href="' + prefix + 'profile.html" class="nav-home-link"')
-      .replace(/href="\/(ftb|ftm|chaotic)\/([^"#]+)(#[^"]*)?"/g, function (m, folder, page, hash) {
+      .replace(/href="\/(ftb|ftm|chaotic|ba)\/([^"#]+)(#[^"]*)?"/g, function (m, folder, page, hash) {
         return 'href="' + prefix + folder + '/' + page + '.html' + (hash || '') + '"';
       });
 
@@ -1074,7 +1138,7 @@
   // ── Auto-load optional Refresh [Beta] engine if not already included in HTML ─
   (function loadDreamscapeEngine() {
     if (window.__alnrDreamscapeEngine || document.getElementById('alnr-dreamscape-script') || document.querySelector('script[src*="dreamscape.js"]')) return;
-    var isSub = /\/(ftb|ftm|chaotic)\//i.test(window.location.pathname || '');
+    var isSub = /\/(ftb|ftm|chaotic|ba)\//i.test(window.location.pathname || '');
     var sc = document.createElement('script');
     sc.id = 'alnr-dreamscape-script';
     sc.src = (isSub ? '../' : '') + 'js/dreamscape.js';

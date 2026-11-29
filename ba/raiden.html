@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e0b22" />
+  <title>Raiden | A Late Night Reborn</title>
+  <link rel="icon" href="../assets/alnr%20logo.png" type="image/png" />
+  <link rel="canonical" href="https://alatenightreborn.com/ba/raiden" />
+  <meta property="og:title" content="Raiden" />
+  <meta name="description" content="A lightning-charged warrior birthed by Eureka as a living vessel for the dread blade Shin-Zantetsuken, awaiting the reunited expedition beyond the twin gates." />
+  <meta property="og:description" content="A lightning-charged warrior birthed by Eureka as a living vessel for the dread blade Shin-Zantetsuken, awaiting the reunited expedition beyond the twin gates." />
+  <meta property="og:image" content="https://alatenightreborn.com/assets/og/ba-raiden.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Raiden" />
+  <meta name="twitter:description" content="A lightning-charged warrior birthed by Eureka as a living vessel for the dread blade Shin-Zantetsuken, awaiting the reunited expedition beyond the twin gates." />
+  <meta name="twitter:image" content="https://alatenightreborn.com/assets/og/ba-raiden.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="A Late Night Reborn" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
+  <link rel="stylesheet" href="../css/style.css?v=10" />
+  <link rel="stylesheet" href="../css/dreamscape.css?v=12" />
+  <script>document.documentElement.setAttribute('data-ui','refresh');try{var _t=localStorage.getItem('alnr-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);if(localStorage.getItem('alnr-ui-v2')==='classic')document.documentElement.removeAttribute('data-ui');}catch(e){}if(window.location.protocol!=='file:'&&location.pathname.endsWith('.html')){var _c=location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');history.replaceState(null,'',_c+location.search+location.hash);}</script>
+</head>
+<body>
+
+  <canvas id="stars-canvas"></canvas>
+  <div class="bg-nebula"></div>
+
+  <div class="site-wrapper">
+
+    <!-- ── Header ── -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="header-logo-link">
+          <img src="../assets/alnr%20logo.png" alt="ALNR Logo" class="header-logo" width="1024" height="1024" />
+        </a>
+        <a href="/">
+          <span class="header-site-name">A Late Night Reborn</span>
+        </a>
+        <a href="https://discord.gg/alnr" target="_blank" rel="noopener" class="header-discord">Discord</a>
+
+        <button class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+      </div>
+    </header>
+
+    <!-- ── Main ── -->
+    <main class="main-content">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="/#ba">Baldesion Arsenal</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>Raiden</span>
+      </nav>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-badge boss">Boss 2</div>
+        <h1 class="page-title boss-title">Raiden</h1>
+        <p class="page-subtitle"><em>A lightning-charged warrior birthed by Eureka as a living vessel for the dread blade Shin-Zantetsuken. Armed with lethal slashes and crackling tempests, he tests the reunited expedition before the deeper vaults.</em></p>
+      </div>
+
+      <!-- Overview -->
+      <div class="content-card" id="overview">
+        <h2 class="card-heading purple">Overview</h2>
+        <div class="content-body">
+          <p>
+            <strong>Raiden</strong> is a positioning-heavy fight with multiple <strong>instant-KO</strong> mechanics. Once <strong>Thundercall</strong> electrifies the outer perimeter of the arena, stepping into the outer ring inflicts a lethal bleed, so keep your movement inside the inner circle.
+          </p>
+          <div class="alert-box tip">
+            <span class="alert-icon">✦</span>
+            <span><strong>Tanks:</strong> Pull Raiden <strong>all the way north, just short of the electrified edge</strong>, and face him north to leave the raid maximum safe room to the south for Ame-no-Sakahoko and arena-wide dodges.</span>
+          </div>
+          <div class="elemental-weakness">
+            <strong>Element:</strong> <span class="element-lightning"><img src="../assets/icons/elements/lightning.png" alt="" class="guide-elem-icon" loading="lazy" decoding="async" width="64" height="64" />Lightning</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spirits of the Fallen, Shingan & Thundercall -->
+      <div class="content-card" id="core-attacks">
+        <h2 class="card-heading gold">Spirits of the Fallen, Shingan &amp; Thundercall</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Spirits of the Fallen:</strong> Standard unavoidable magical raidwide. Mitigate and heal back up.</li>
+            <li><strong>Shingan:</strong> Heavy single-target tankbuster on the main tank. Use defensive cooldowns.</li>
+            <li><strong>Thundercall:</strong> Electrifies the outer edge of the arena for the rest of the encounter. Stepping into the electrified border inflicts a heavy bleed.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Ame-no-Sakahoko & Whirling Zantetsuken -->
+      <div class="content-card" id="ame-no-sakahoko">
+        <h2 class="card-heading gold">Ame-no-Sakahoko &amp; Whirling Zantetsuken</h2>
+        <div class="content-body">
+          <p>
+            A two-part point-blank into donut combo where failing the second hit is an instant death.
+          </p>
+          <ul class="mech-steps">
+            <li><strong>Ame-no-Sakahoko (Out):</strong>
+              <ul class="mech-sub">
+                <li>Raiden charges lightning for a large circular AoE centered on himself. The ground telegraph only flashes briefly near the end of the cast, so start moving out as soon as you see the cast bar.</li>
+                <li>Getting hit inflicts a <strong>Paralysis</strong> debuff (cleansable with Esuna).</li>
+                <li>At the end of the cast, Raiden backflips to the edge of the AoE.</li>
+              </ul>
+            </li>
+            <li><strong>Whirling Zantetsuken (In):</strong>
+              <ul class="mech-sub">
+                <li>Immediately follows Ame-no-Sakahoko. Raiden raises Shin-Zantetsuken and slices the entire arena, instantly killing anyone outside his hitbox.</li>
+                <li>Move directly underneath Raiden as soon as Ame-no-Sakahoko resolves. Healers should prioritize cleansing Paralysis with Esuna if anyone gets clipped.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Lateral Zantetsuken & Ball Lightning -->
+      <div class="content-card" id="lateral-zantetsuken">
+        <h2 class="card-heading gold">Lateral Zantetsuken &amp; Ball Lightning</h2>
+        <div class="content-body">
+          <p>
+            Raiden jumps to the edge of the arena for a half-room instant-KO cleave while puddles spawn across the floor.
+          </p>
+          <ul class="mech-steps">
+            <li><strong>Reading the Blade:</strong>
+              <ul class="mech-sub">
+                <li>Raiden disappears and reappears on either the <strong>East</strong> or <strong>West</strong> side of the arena with a lightning strike.</li>
+                <li>Look at which way he holds his blade (pointing either <strong>North</strong> or <strong>South</strong>).</li>
+                <li>Run to the <strong>opposite half</strong> of the arena from where his blade is pointing; getting caught on the blade side is an instant K.O.</li>
+              </ul>
+            </li>
+            <li><strong>Ball Lightning:</strong>
+              <ul class="mech-sub">
+                <li>Spawns circular AoE puddles across the floor that inflict cleansable <strong>Paralysis</strong>.</li>
+                <li>Weave around the puddles as you cross to the safe half so Paralysis does not stop you from escaping Lateral Zantetsuken.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Lancing Bolts & Ultimate Zantetsuken -->
+      <div class="content-card" id="lancing-bolts">
+        <h2 class="card-heading gold">Lancing Bolts &amp; Ultimate Zantetsuken</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Lancing Bolts:</strong>
+              <ul class="mech-sub">
+                <li>Raiden hurls a spear upward that splits and marks <strong>six random players</strong> with circular AoEs.</li>
+                <li>Marked players should spread out cleanly around the arena so the AoEs do not overlap and so the spawned spears are easy to reach.</li>
+              </ul>
+            </li>
+            <li><strong>Streak Lightning (Adds) &amp; Ultimate Zantetsuken:</strong>
+              <ul class="mech-sub">
+                <li>Each impact leaves behind a targetable <strong>Streak Lightning</strong> spear add.</li>
+                <li>Switch immediately and destroy all six spears. If any spear remains alive when Raiden finishes casting <strong>Ultimate Zantetsuken</strong>, the entire expedition wipes.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Cloud to Ground, Bitter Barbs & Booming Lament -->
+      <div class="content-card" id="arena-hazards">
+        <h2 class="card-heading gold">Cloud to Ground, Bitter Barbs &amp; Booming Lament</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Cloud to Ground (Exaflares):</strong>
+              <ul class="mech-sub">
+                <li>Sets of moving circular exaflares spawn at the cardinals and travel across the arena.</li>
+                <li>Watch the arrow telegraphs and dodge into the space behind a passing blast. Getting hit deals heavy damage and inflicts <strong>Magic Vulnerability Up</strong>.</li>
+              </ul>
+            </li>
+            <li><strong>Bitter Barbs:</strong>
+              <ul class="mech-sub">
+                <li>Tethers pairs of players together, dealing continuous tick damage until snapped.</li>
+                <li>Run directly away from your tethered partner to break the tether quickly. Failing to break it inflicts stacks of <strong>Mark of Mortality</strong>.</li>
+              </ul>
+            </li>
+            <li><strong>Booming Lament:</strong>
+              <ul class="mech-sub">
+                <li>Spawns an AoE puddle beneath a random player alongside other mechanics. Step out immediately to avoid a stack of <strong>Mark of Mortality</strong>.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Section Nav -->
+      <div class="section-nav">
+        <a href="owain" class="nav-btn nav-prev">
+          <div>
+            <span class="nav-label">Previous</span>
+            <span>← Owain</span>
+          </div>
+        </a>
+        <a href="/#ba" class="nav-btn nav-home">⌂ Home</a>
+        <a href="absolute-virtue" class="nav-btn nav-next">
+          <div>
+            <span class="nav-label">Next</span>
+            <span>Absolute Virtue →</span>
+          </div>
+        </a>
+      </div>
+
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a href="/" class="footer-brand">
+          <img src="../assets/alnr%20logo.png" alt="" class="footer-logo" width="22" height="22" loading="lazy" />
+          <span>A Late Night Reborn</span>
+        </a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="https://discord.gg/alnr" target="_blank" rel="noopener">Discord</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy</a>
+          <a href="https://ko-fi.com/gaypotatoemma" target="_blank" rel="noopener">Ko-fi</a>
+        </nav>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img class="lightbox-img" id="lightbox-img" alt="" />
+  </div>
+
+  <script src="../js/config.js?v=1" defer></script>
+  <script src="../js/theme.js?v=6" defer></script>
+  <script src="../js/stars.js?v=2" defer></script>
+  <script src="../js/lightbox.js?v=2" defer></script>
+  <script src="../js/nav.js?v=12" defer></script>
+  <script src="../js/dreamscape.js?v=10" defer></script>
+</body>
+</html>

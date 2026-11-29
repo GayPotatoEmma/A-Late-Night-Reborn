@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e0b22" />
+  <title>Absolute Virtue | A Late Night Reborn</title>
+  <link rel="icon" href="../assets/alnr%20logo.png" type="image/png" />
+  <link rel="canonical" href="https://alatenightreborn.com/ba/absolute-virtue" />
+  <meta property="og:title" content="Absolute Virtue" />
+  <meta name="description" content="An ancient Aern entity harbored within the Arsenal's depths, channeling Astral and Umbral aether behind a near-impenetrable veil of power." />
+  <meta property="og:description" content="An ancient Aern entity harbored within the Arsenal's depths, channeling Astral and Umbral aether behind a near-impenetrable veil of power." />
+  <meta property="og:image" content="https://alatenightreborn.com/assets/og/ba-absolute-virtue.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Absolute Virtue" />
+  <meta name="twitter:description" content="An ancient Aern entity harbored within the Arsenal's depths, channeling Astral and Umbral aether behind a near-impenetrable veil of power." />
+  <meta name="twitter:image" content="https://alatenightreborn.com/assets/og/ba-absolute-virtue.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="A Late Night Reborn" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
+  <link rel="stylesheet" href="../css/style.css?v=10" />
+  <link rel="stylesheet" href="../css/dreamscape.css?v=12" />
+  <script>document.documentElement.setAttribute('data-ui','refresh');try{var _t=localStorage.getItem('alnr-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);if(localStorage.getItem('alnr-ui-v2')==='classic')document.documentElement.removeAttribute('data-ui');}catch(e){}if(window.location.protocol!=='file:'&&location.pathname.endsWith('.html')){var _c=location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');history.replaceState(null,'',_c+location.search+location.hash);}</script>
+</head>
+<body>
+
+  <canvas id="stars-canvas"></canvas>
+  <div class="bg-nebula"></div>
+
+  <div class="site-wrapper">
+
+    <!-- ── Header ── -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="header-logo-link">
+          <img src="../assets/alnr%20logo.png" alt="ALNR Logo" class="header-logo" width="1024" height="1024" />
+        </a>
+        <a href="/">
+          <span class="header-site-name">A Late Night Reborn</span>
+        </a>
+        <a href="https://discord.gg/alnr" target="_blank" rel="noopener" class="header-discord">Discord</a>
+
+        <button class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+      </div>
+    </header>
+
+    <!-- ── Main ── -->
+    <main class="main-content">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="/#ba">Baldesion Arsenal</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>Absolute Virtue</span>
+      </nav>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-badge boss">Boss 3</div>
+        <h1 class="page-title boss-title">Absolute Virtue</h1>
+        <p class="page-subtitle"><em>An ancient Aern entity harbored within the Arsenal's depths. Cloaked in an impenetrable blessing until weakened from outside, it channels Astral and Umbral aether to reshape the battlefield with light and shadow.</em></p>
+      </div>
+
+      <!-- Overview -->
+      <div class="content-card" id="overview">
+        <h2 class="card-heading purple">Overview</h2>
+        <div class="content-body">
+          <p>
+            <strong>Absolute Virtue</strong> revolves around one core rule: <strong>always resolve mechanics using the opposite color</strong> to its currently active <strong>Eidos</strong> stance. Because Absolute Virtue has naturally high evasion, physical melee players should consider bringing <strong>Feint L</strong> to avoid missed attacks and broken combos.
+          </p>
+          <div class="alert-box warning">
+            <span class="alert-icon">⚠</span>
+            <span><strong>True Virtue Immunity:</strong> Absolute Virtue initially spawns with the <strong>True Virtue</strong> buff, making it unkillable even at 1 HP. The Support FATE outside in Eureka Hydatos (triggered by clearing the six elemental side rooms and popping their cardinal traps with tank invulns) must be completed to strip True Virtue. Once cleared, Absolute Virtue briefly jumps out and respawns killable.</span>
+          </div>
+          <div class="elemental-weakness">
+            <strong>Element:</strong> <span class="element-wind"><img src="../assets/icons/elements/wind.png" alt="" class="guide-elem-icon" loading="lazy" decoding="async" width="64" height="64" />Wind</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eidos, Meteor & Auroral Wind -->
+      <div class="content-card" id="eidos">
+        <h2 class="card-heading gold">Eidos, Meteor &amp; Auroral Wind</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Eidos (Astral / Umbral Essence):</strong>
+              <ul class="mech-sub">
+                <li>Absolute Virtue applies either <strong>Astral Essence</strong> (light/white) or <strong>Umbral Essence</strong> (dark/black) to itself, shown visually by the color of its glowing <strong>bracelets and halo</strong> as well as its buff bar.</li>
+                <li>Any subsequent mechanic matching the active Eidos color is empowered and lethal or heavily punishing. Always stand in or resolve with the <strong>opposite color</strong>.</li>
+              </ul>
+            </li>
+            <li><strong>Meteor:</strong> Heavy unavoidable magical raidwide. Mitigate and heal the raid up.</li>
+            <li><strong>Auroral Wind:</strong> Circular cleaving tankbuster on the main tank. Use mitigation cooldowns and keep other players clear of the tank.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Hostile Aspect -->
+      <div class="content-card" id="hostile-aspect">
+        <h2 class="card-heading gold">Hostile Aspect</h2>
+        <div class="content-body">
+          <p>
+            Spawns multiple light and dark puddles across the arena floor.
+          </p>
+          <ul class="mech-steps">
+            <li><strong>Empowered Puddles:</strong> Puddles matching Absolute Virtue's active <strong>Eidos</strong> color expand to double their radius before detonating.</li>
+            <li><strong>Safe Positioning:</strong> Move away from puddles matching the boss's bracelets/halo and stand near puddles of the <strong>opposite</strong> color (outside their normal radius).</li>
+            <li>Getting clipped deals heavy damage and inflicts stacks of <strong>Mark of Mortality</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Impact Stream & Explosive Impulse -->
+      <div class="content-card" id="impact-stream">
+        <h2 class="card-heading gold">Impact Stream &amp; Explosive Impulse</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Impact Stream:</strong>
+              <ul class="mech-sub">
+                <li>Splits the entire arena into a <strong>light</strong> half and a <strong>dark</strong> half.</li>
+                <li>Move onto the half that is the <strong>opposite color</strong> of Absolute Virtue's current Eidos buff.</li>
+              </ul>
+            </li>
+            <li><strong>Explosive Impulse (Absolute Virtue):</strong>
+              <ul class="mech-sub">
+                <li>Absolute Virtue places a proximity marker beneath a random player where it will land. Move away from the marker to reduce proximity damage.</li>
+              </ul>
+            </li>
+            <li><strong>Explosive Impulse (Relative Virtue Clones):</strong>
+              <ul class="mech-sub">
+                <li>Absolute Virtue leaves the arena while <strong>Relative Virtue</strong> clones spawn along the edges behind proximity markers.</li>
+                <li>Clones execute chained <strong>Impact Stream</strong> half-room cleaves (including Triple Impact sequences). Check the active Eidos color and keep moving into the opposite-color safe half for each clone's cleave.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Turbulent Aether & Medusa Javelin -->
+      <div class="content-card" id="turbulent-aether">
+        <h2 class="card-heading gold">Turbulent Aether &amp; Medusa Javelin</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Medusa Javelin:</strong>
+              <ul class="mech-sub">
+                <li>A wide 90-degree conal AoE aimed at a random player.</li>
+                <li>Stay reasonably close to Absolute Virtue so you can step out of the cone quickly. Getting hit deals heavy damage and inflicts <strong>Petrification</strong>.</li>
+              </ul>
+            </li>
+            <li><strong>Turbulent Aether:</strong>
+              <ul class="mech-sub">
+                <li>Spawns 8 light and dark puddles at the intercardinals along with orbs that tether to random players.</li>
+                <li>Wait for any overlapping <strong>Medusa Javelin</strong> cone to resolve first, then guide your tethered orb into a puddle of the <strong>opposite color</strong>.</li>
+                <li>Strictly <strong>one tethered player per puddle</strong>. Matching the same color or doubling up triggers heavy raid damage and debuffs.</li>
+              </ul>
+            </li>
+          </ul>
+          <div class="alert-box warning">
+            <span class="alert-icon">⚠</span>
+            <span>Watch your tether color closely during <strong>Turbulent Aether</strong>: light orb goes to a dark puddle, dark orb goes to a light puddle.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Call Wyvern (Aern's Wynav) -->
+      <div class="content-card" id="call-wyvern">
+        <h2 class="card-heading gold">Call Wyvern (Aern's Wynav)</h2>
+        <div class="content-body">
+          <p>
+            Absolute Virtue summons two lightning-aspected <strong>Aern's Wynav</strong> adds into the arena.
+          </p>
+          <ul class="mech-steps">
+            <li><strong>DPS Check:</strong> Switch targets and burn down both Wynavs immediately.</li>
+            <li><strong>Explosion:</strong> If either Wynav stays alive too long, it casts <strong>Explosion</strong>, dealing massive raidwide damage and inflicting <strong>Damage Down</strong> and <strong>Magic Vulnerability Up</strong> across the raid.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Section Nav -->
+      <div class="section-nav">
+        <a href="raiden" class="nav-btn nav-prev">
+          <div>
+            <span class="nav-label">Previous</span>
+            <span>← Raiden</span>
+          </div>
+        </a>
+        <a href="/#ba" class="nav-btn nav-home">⌂ Home</a>
+        <a href="proto-ozma" class="nav-btn nav-next">
+          <div>
+            <span class="nav-label">Next</span>
+            <span>Proto-Ozma →</span>
+          </div>
+        </a>
+      </div>
+
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a href="/" class="footer-brand">
+          <img src="../assets/alnr%20logo.png" alt="" class="footer-logo" width="22" height="22" loading="lazy" />
+          <span>A Late Night Reborn</span>
+        </a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="https://discord.gg/alnr" target="_blank" rel="noopener">Discord</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy</a>
+          <a href="https://ko-fi.com/gaypotatoemma" target="_blank" rel="noopener">Ko-fi</a>
+        </nav>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img class="lightbox-img" id="lightbox-img" alt="" />
+  </div>
+
+  <script src="../js/config.js?v=1" defer></script>
+  <script src="../js/theme.js?v=6" defer></script>
+  <script src="../js/stars.js?v=2" defer></script>
+  <script src="../js/lightbox.js?v=2" defer></script>
+  <script src="../js/nav.js?v=12" defer></script>
+  <script src="../js/dreamscape.js?v=10" defer></script>
+</body>
+</html>

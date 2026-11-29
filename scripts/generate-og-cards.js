@@ -72,7 +72,14 @@ const PAGES = [
   // Cloud of Darkness (Chaotic)
   { html: 'chaotic/phase-0.html',       slug: 'chaotic-phase-0',       section: 'Cloud of Darkness (Chaotic)', title: 'Phase 0',           theme: 'chaotic', url: 'alatenightreborn.com/chaotic/phase-0' },
   { html: 'chaotic/phase-1.html',       slug: 'chaotic-phase-1',       section: 'Cloud of Darkness (Chaotic)', title: 'Phase 1 (Diamond)', theme: 'chaotic', url: 'alatenightreborn.com/chaotic/phase-1' },
-  { html: 'chaotic/phase-2.html',       slug: 'chaotic-phase-2',       section: 'Cloud of Darkness (Chaotic)', title: 'Phase 2 (Tiles)',   theme: 'chaotic', url: 'alatenightreborn.com/chaotic/phase-2' }
+  { html: 'chaotic/phase-2.html',       slug: 'chaotic-phase-2',       section: 'Cloud of Darkness (Chaotic)', title: 'Phase 2 (Tiles)',   theme: 'chaotic', url: 'alatenightreborn.com/chaotic/phase-2' },
+
+  // Baldesion Arsenal
+  { html: 'ba/art.html',                slug: 'ba-art',                section: 'Baldesion Arsenal',           title: 'Art',               theme: 'ba',      url: 'alatenightreborn.com/ba/art' },
+  { html: 'ba/owain.html',              slug: 'ba-owain',              section: 'Baldesion Arsenal',           title: 'Owain',             theme: 'ba',      url: 'alatenightreborn.com/ba/owain' },
+  { html: 'ba/raiden.html',             slug: 'ba-raiden',             section: 'Baldesion Arsenal',           title: 'Raiden',            theme: 'ba',      url: 'alatenightreborn.com/ba/raiden' },
+  { html: 'ba/absolute-virtue.html',    slug: 'ba-absolute-virtue',    section: 'Baldesion Arsenal',           title: 'Absolute Virtue',   theme: 'ba',      url: 'alatenightreborn.com/ba/absolute-virtue' },
+  { html: 'ba/proto-ozma.html',         slug: 'ba-proto-ozma',         section: 'Baldesion Arsenal',           title: 'Proto-Ozma',        theme: 'ba',      url: 'alatenightreborn.com/ba/proto-ozma' }
 ];
 
 function escapeHtml(s) {

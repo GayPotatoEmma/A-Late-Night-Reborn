@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e0b22" />
+  <title>Proto-Ozma | A Late Night Reborn</title>
+  <link rel="icon" href="../assets/alnr%20logo.png" type="image/png" />
+  <link rel="canonical" href="https://alatenightreborn.com/ba/proto-ozma" />
+  <meta property="og:title" content="Proto-Ozma" />
+  <meta name="description" content="A primordial Eurekan phenomenon sealed at the heart of the Arsenal, whose shifting geometry ancient Mhachi mages once strove in vain to replicate." />
+  <meta property="og:description" content="A primordial Eurekan phenomenon sealed at the heart of the Arsenal, whose shifting geometry ancient Mhachi mages once strove in vain to replicate." />
+  <meta property="og:image" content="https://alatenightreborn.com/assets/og/ba-proto-ozma.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Proto-Ozma" />
+  <meta name="twitter:description" content="A primordial Eurekan phenomenon sealed at the heart of the Arsenal, whose shifting geometry ancient Mhachi mages once strove in vain to replicate." />
+  <meta name="twitter:image" content="https://alatenightreborn.com/assets/og/ba-proto-ozma.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="A Late Night Reborn" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
+  <link rel="stylesheet" href="../css/style.css?v=10" />
+  <link rel="stylesheet" href="../css/dreamscape.css?v=12" />
+  <script>document.documentElement.setAttribute('data-ui','refresh');try{var _t=localStorage.getItem('alnr-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);if(localStorage.getItem('alnr-ui-v2')==='classic')document.documentElement.removeAttribute('data-ui');}catch(e){}if(window.location.protocol!=='file:'&&location.pathname.endsWith('.html')){var _c=location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');history.replaceState(null,'',_c+location.search+location.hash);}</script>
+</head>
+<body>
+
+  <canvas id="stars-canvas"></canvas>
+  <div class="bg-nebula"></div>
+
+  <div class="site-wrapper">
+
+    <!-- ── Header ── -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="header-logo-link">
+          <img src="../assets/alnr%20logo.png" alt="ALNR Logo" class="header-logo" width="1024" height="1024" />
+        </a>
+        <a href="/">
+          <span class="header-site-name">A Late Night Reborn</span>
+        </a>
+        <a href="https://discord.gg/alnr" target="_blank" rel="noopener" class="header-discord">Discord</a>
+
+        <button class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+      </div>
+    </header>
+
+    <!-- ── Main ── -->
+    <main class="main-content">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="/#ba">Baldesion Arsenal</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>Proto-Ozma</span>
+      </nav>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-badge boss">Boss 4</div>
+        <h1 class="page-title boss-title">Proto-Ozma</h1>
+        <p class="page-subtitle"><em>A primordial Eurekan phenomenon sealed at the heart of the Arsenal. Far older and more volatile than the Mhachi simulacrum of the Weeping City, this shifting anomaly warps space itself across its fractured arena.</em></p>
+      </div>
+
+      <!-- Overview -->
+      <div class="content-card" id="overview">
+        <h2 class="card-heading purple">Overview</h2>
+        <div class="content-body">
+          <p>
+            The arena consists of <strong>three main platforms</strong> connected by a narrow circular outer ring, with each alliance group assigned to one platform. Throughout the fight, <strong>Proto-Ozma</strong> shifts between four forms: <strong>Sphere</strong>, <strong>Star</strong>, <strong>Cube</strong>, and <strong>Pyramid</strong>. Each form changes both Proto-Ozma's transition attack and its auto-attack behavior on the highest-aggro player on every platform.
+          </p>
+          <p style="margin-top:.6rem;">
+            Form order is semi-random: Proto-Ozma always opens in Sphere before shifting and will not repeat a form until Star, Cube, and Pyramid have all appeared. Smaller <strong>Ozmashade</strong> clones spawn behind each platform to mirror shape attacks, and the fight hits hard enrage at roughly <strong>10:35</strong> via a long cast of <strong>Shooting Star</strong>.
+          </p>
+          <div class="alert-box warning">
+            <span class="alert-icon">⚠</span>
+            <span><strong>Stay on your platform:</strong> Falling off the edge of a platform or outer ring is instant death. Wait for safe positioning before accepting raises during knockbacks or Black Hole.</span>
+          </div>
+          <div class="elemental-weakness">
+            <strong>Element:</strong> <span class="element-lightning"><img src="../assets/icons/elements/lightning.png" alt="" class="guide-elem-icon" loading="lazy" decoding="async" width="64" height="64" />Lightning</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sphere Form & Black Hole -->
+      <div class="content-card" id="sphere-black-hole">
+        <h2 class="card-heading gold">Sphere Form &amp; Black Hole</h2>
+        <div class="content-body">
+          <p>
+            Whenever Proto-Ozma returns to its default <strong>Sphere</strong> shape, it prepares <strong>Black Hole</strong> before transfiguring into its next geometric form.
+          </p>
+          <ul class="mech-steps">
+            <li><strong>Black Hole Buffers:</strong>
+              <ul class="mech-sub">
+                <li>Six buffer pads appear around the arena: <strong>one on each of the three platforms</strong> and <strong>three on the outer connecting ring</strong>.</li>
+                <li>All six pads must have at least one living player standing on them to activate the raid-wide <strong>Black Hole Buffer</strong> status.</li>
+              </ul>
+            </li>
+            <li><strong>Black Hole:</strong>
+              <ul class="mech-sub">
+                <li>An untelegraphed cast that immediately ejects any player who does not have the <strong>Black Hole Buffer</strong> status, removing them from the fight.</li>
+                <li>Stay alive on the pads until Black Hole resolves, then watch Proto-Ozma's <strong>Transfiguration</strong> cast to see which shape comes next.</li>
+              </ul>
+            </li>
+            <li><strong>Ozmashades:</strong>
+              <ul class="mech-sub">
+                <li>Mini-versions of Ozma spawn behind each platform during Sphere windows and cast a shape attack first, followed by Proto-Ozma's own attack. Read the shade behind you first, then move for the main boss.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Star Form -->
+      <div class="content-card" id="star-form">
+        <h2 class="card-heading gold">Star Form (Stellation)</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Mourning Star (Point-Blank AoE):</strong>
+              <ul class="mech-sub">
+                <li>A large point-blank AoE centered on Proto-Ozma (or on an Ozmashade when a shade takes Star form).</li>
+                <li>When <strong>Proto-Ozma</strong> turns into a Star, move to the <strong>back of your platform</strong> (behind the Black Hole buffer pad).</li>
+                <li>When an <strong>Ozmashade</strong> behind you turns into a Star, move to the <strong>front of your platform</strong> close to Proto-Ozma.</li>
+                <li>Getting hit inflicts <strong>Mark of Mortality</strong>.</li>
+              </ul>
+            </li>
+            <li><strong>Auto-Attacks:</strong>
+              <ul class="mech-sub">
+                <li>Deals splash AoE auto-attacks on the highest-aggro tank on each platform. Keep the main tank slightly separated at the front so splash hits do not clip the party.</li>
+              </ul>
+            </li>
+            <li><strong>Shooting Star:</strong>
+              <ul class="mech-sub">
+                <li>A heavy radial knockback from the center. Position near the front of your platform so you are knocked back safely onto the platform, or negate it with <strong>Arm's Length</strong> / <strong>Surecast</strong>.</li>
+              </ul>
+            </li>
+            <li><strong>Meteors &amp; Arsenal Uroliths:</strong>
+              <ul class="mech-sub">
+                <li>Purple headmarkers appear on two random players per platform. Marked players must drop their <strong>Meteor Impact</strong> proximity markers at the designated back/ring spots so they do not overlap and trigger a raid-wiping <strong>Debris Burst</strong>.</li>
+                <li>Each Meteor spawns an <strong>Arsenal Urolith</strong> add that must be burned down quickly before it finishes casting its 30-second <strong>Tornado</strong> enrage.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Cube Form -->
+      <div class="content-card" id="cube-form">
+        <h2 class="card-heading gold">Cube Form</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Flare Star (Donut AoE):</strong>
+              <ul class="mech-sub">
+                <li>A massive donut AoE that hits the back of every platform and the outer ring.</li>
+                <li>When <strong>Proto-Ozma</strong> turns into a Cube, move to the <strong>front of your platform</strong> right up against the boss.</li>
+                <li>When an <strong>Ozmashade</strong> behind you turns into a Cube, move to the <strong>back of your platform</strong> right next to the shade.</li>
+              </ul>
+            </li>
+            <li><strong>Laser Auto-Attacks:</strong>
+              <ul class="mech-sub">
+                <li>Proto-Ozma fires wide line-cleave auto-attacks at the highest-aggro tank on each platform.</li>
+                <li>The main tank stands at one front corner while the rest of the platform stays stacked on the opposite side to avoid getting cleaved.</li>
+              </ul>
+            </li>
+            <li><strong>Holy (Knockback):</strong>
+              <ul class="mech-sub">
+                <li>Deals magical damage and knocks players backward away from Ozma. Stand toward the front of your platform or pop <strong>Arm's Length</strong> / <strong>Surecast</strong> so you are not knocked off the edge.</li>
+              </ul>
+            </li>
+            <li><strong>Ozmasphere Orbs (Off-Tanks):</strong>
+              <ul class="mech-sub">
+                <li>Orbs spawn and travel <strong>counter-clockwise</strong> along the outer ring.</li>
+                <li>Designated off-tanks step onto the ring to soak these orbs with heavy mitigation cooldowns (and defensive Magia / Wisdom of the Guardian) so they do not explode into the main group.</li>
+              </ul>
+            </li>
+          </ul>
+          <div class="alert-box warning">
+            <span class="alert-icon">⚠</span>
+            <span><strong>Off-Tanks:</strong> Ozmasphere orbs pierce tank invulnerabilities. Use standard percentage mitigation and shields rather than relying on invulns.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pyramid Form -->
+      <div class="content-card" id="pyramid-form">
+        <h2 class="card-heading gold">Pyramid Form</h2>
+        <div class="content-body">
+          <ul class="mech-steps">
+            <li><strong>Execration (Platform Beam):</strong>
+              <ul class="mech-sub">
+                <li>Fires a massive line AoE covering the entire main platform.</li>
+                <li>Step off your platform onto the <strong>outer connecting ring</strong> until the laser passes.</li>
+                <li>Getting hit inflicts <strong>Mark of Mortality</strong>, cleansable <strong>Slow</strong>, and <strong>Minimum</strong> (reduced speed/damage and increased damage taken).</li>
+              </ul>
+            </li>
+            <li><strong>Bleed Auto-Attacks:</strong>
+              <ul class="mech-sub">
+                <li>Auto-attacks apply a heavy <strong>Bleeding</strong> DoT to the highest-aggro player on each platform. Healers should keep tanks topped off and cleanse or heal through the bleed.</li>
+              </ul>
+            </li>
+            <li><strong>Acceleration Bomb:</strong>
+              <ul class="mech-sub">
+                <li>Places a countdown debuff (ranging from 4 to 20 seconds) on random players.</li>
+                <li>When the timer reaches zero, you must <strong>completely stop all actions</strong>: no moving, no casting, no abilities, and no auto-attacks (sheathe your weapon or clear target to be safe).</li>
+                <li>Triggering an Acceleration Bomb detonates for 90% max HP damage to nearby allies and inflicts <strong>Damage Down</strong>.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Section Nav -->
+      <div class="section-nav">
+        <a href="absolute-virtue" class="nav-btn nav-prev">
+          <div>
+            <span class="nav-label">Previous</span>
+            <span>← Absolute Virtue</span>
+          </div>
+        </a>
+        <a href="/#ba" class="nav-btn nav-home">⌂ Home</a>
+      </div>
+
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a href="/" class="footer-brand">
+          <img src="../assets/alnr%20logo.png" alt="" class="footer-logo" width="22" height="22" loading="lazy" />
+          <span>A Late Night Reborn</span>
+        </a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="https://discord.gg/alnr" target="_blank" rel="noopener">Discord</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy</a>
+          <a href="https://ko-fi.com/gaypotatoemma" target="_blank" rel="noopener">Ko-fi</a>
+        </nav>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox-overlay" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img class="lightbox-img" id="lightbox-img" alt="" />
+  </div>
+
+  <script src="../js/config.js?v=1" defer></script>
+  <script src="../js/theme.js?v=6" defer></script>
+  <script src="../js/stars.js?v=2" defer></script>
+  <script src="../js/lightbox.js?v=2" defer></script>
+  <script src="../js/nav.js?v=12" defer></script>
+  <script src="../js/dreamscape.js?v=10" defer></script>
+</body>
+</html>

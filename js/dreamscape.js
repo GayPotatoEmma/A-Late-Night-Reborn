@@ -7,7 +7,7 @@
   if (window.__alnrDreamscapeEngine) return;
 
   var path = (window.location.pathname || '').toLowerCase();
-  var isSubdir = /\/(ftb|ftm|chaotic)\//.test(path);
+  var isSubdir = /\/(ftb|ftm|chaotic|ba)\//.test(path);
   var rootPrefix = isSubdir ? '../' : '';
 
   var mounted = false;

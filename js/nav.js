@@ -143,7 +143,6 @@
               <a href="/ftb/phantom-berserker#remove-mit-macros" class="nav-sub-link"><span>Remove Mitigation Macros</span></a>\
               <a href="/ftb/phantom-berserker#boss1" class="nav-sub-link"><span>Boss 1: Demon Tablet</span></a>\
               <a href="/ftb/phantom-berserker#boss2" class="nav-sub-link"><span>Boss 2: Dead Stars</span></a>\
-              <a href="/ftb/phantom-berserker#bridges" class="nav-sub-link"><span>Bridges: Progenitor &amp; Progenitrix</span></a>\
               <a href="/ftb/phantom-berserker#boss3" class="nav-sub-link"><span>Boss 3: Marble Dragon</span></a>\
               <a href="/ftb/phantom-berserker#boss4" class="nav-sub-link"><span>Boss 4: Magitaur</span></a>\
             </div>\

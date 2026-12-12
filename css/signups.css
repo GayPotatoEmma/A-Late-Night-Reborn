@@ -3725,6 +3725,127 @@
   color: #92400e;
 }
 
+/* ── Inline Field Help (?) Button & Popover ─────────────────────────────────── */
+.form-label-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 0.5rem;
+}
+
+.form-label-row .form-label {
+  margin-bottom: 0;
+}
+
+.field-help-wrap {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+}
+
+.field-help-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(252, 212, 200, 0.38);
+  background: rgba(252, 212, 200, 0.12);
+  color: var(--accent-peach, #fcd4c8);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease, color 0.16s ease;
+}
+
+.field-help-btn:hover,
+.field-help-btn:focus-visible,
+.field-help-wrap.is-open .field-help-btn {
+  background: rgba(252, 212, 200, 0.24);
+  border-color: rgba(252, 212, 200, 0.72);
+  color: #ffffff;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.field-help-popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  width: min(350px, 100%);
+  background: rgba(16, 15, 38, 0.98);
+  border: 1px solid rgba(252, 212, 200, 0.34);
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+  color: #f4eefb;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  z-index: 120;
+  text-align: left;
+}
+
+.field-help-popover[hidden] {
+  display: none;
+}
+
+.field-help-popover-title {
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--accent-peach, #fcd4c8);
+  margin-bottom: 0.4rem;
+}
+
+.field-help-popover-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field-help-popover-list li {
+  margin: 0;
+}
+
+.field-help-popover-list strong {
+  color: #ffffff;
+}
+
+[data-theme^="light"] .field-help-btn {
+  background: rgba(109, 74, 200, 0.1);
+  border-color: rgba(109, 74, 200, 0.34);
+  color: #5b3ca6;
+}
+
+[data-theme^="light"] .field-help-btn:hover,
+[data-theme^="light"] .field-help-btn:focus-visible,
+[data-theme^="light"] .field-help-wrap.is-open .field-help-btn {
+  background: rgba(109, 74, 200, 0.2);
+  border-color: rgba(109, 74, 200, 0.65);
+  color: #3d2478;
+}
+
+[data-theme^="light"] .field-help-popover {
+  background: #ffffff;
+  border-color: rgba(109, 74, 200, 0.28);
+  color: #2c243d;
+  box-shadow: 0 14px 32px rgba(32, 22, 64, 0.16);
+}
+
+[data-theme^="light"] .field-help-popover-title {
+  color: #5b3ca6;
+}
+
+[data-theme^="light"] .field-help-popover-list strong {
+  color: #1c152b;
+}
+
 
 
 

@@ -2248,3 +2248,64 @@ html[data-ui="refresh"] body.ds-page-dashboard .glass-card {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* Inline Field Help (?) Button & Popover (Dreamscape Refresh) */
+html[data-ui="refresh"] .form-label-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 0.5rem;
+}
+
+html[data-ui="refresh"] .form-label-row .form-label {
+  margin-bottom: 0 !important;
+}
+
+html[data-ui="refresh"] .field-help-btn {
+  width: 20px;
+  height: 20px;
+  background: var(--ds-surface-soft);
+  border: 1.5px solid var(--ds-border-strong);
+  color: var(--ds-ink-soft);
+}
+
+html[data-ui="refresh"] .field-help-btn:hover,
+html[data-ui="refresh"] .field-help-btn:focus-visible,
+html[data-ui="refresh"] .field-help-wrap.is-open .field-help-btn {
+  background: var(--ds-lavender-soft, rgba(167, 139, 250, 0.2));
+  border-color: var(--ds-lavender, #8b5cf6);
+  color: var(--ds-ink);
+}
+
+html[data-ui="refresh"] .field-help-popover {
+  background: var(--ds-surface, #ffffff);
+  border: 1.5px solid var(--ds-border-strong);
+  border-radius: 14px;
+  color: var(--ds-ink);
+  box-shadow: 0 16px 36px rgba(15, 12, 38, 0.22);
+}
+
+html[data-ui="refresh"] .field-help-popover-title {
+  color: var(--ds-ink);
+  font-weight: 800;
+}
+
+html[data-ui="refresh"] .field-help-popover-list strong {
+  color: var(--ds-ink);
+}
+
+html[data-ui="refresh"][data-theme^="dark"] .field-help-popover {
+  background: #1b163a;
+  border-color: rgba(235, 208, 155, 0.32);
+  color: #f3ecff;
+  box-shadow: 0 16px 38px rgba(4, 2, 18, 0.62);
+}
+
+html[data-ui="refresh"][data-theme^="dark"] .field-help-popover-title {
+  color: #fde7b5;
+}
+
+html[data-ui="refresh"][data-theme^="dark"] .field-help-popover-list strong {
+  color: #ffffff;
+}

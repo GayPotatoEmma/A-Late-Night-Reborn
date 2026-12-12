@@ -2027,6 +2027,48 @@
         }
     }
 
+    function setupFieldHelpPopovers() {
+        const wraps = Array.from(document.querySelectorAll('.field-help-wrap'));
+        if (!wraps.length) return;
+
+        const closeAll = () => {
+            wraps.forEach((wrap) => {
+                wrap.classList.remove('is-open');
+                const btn = wrap.querySelector('.field-help-btn');
+                const pop = wrap.querySelector('.field-help-popover');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+                if (pop) pop.hidden = true;
+            });
+        };
+
+        wraps.forEach((wrap) => {
+            const btn = wrap.querySelector('.field-help-btn');
+            const pop = wrap.querySelector('.field-help-popover');
+            if (!btn || !pop) return;
+
+            btn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const willOpen = pop.hidden;
+                closeAll();
+                if (willOpen) {
+                    wrap.classList.add('is-open');
+                    btn.setAttribute('aria-expanded', 'true');
+                    pop.hidden = false;
+                }
+            });
+
+            pop.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+            });
+        });
+
+        document.addEventListener('click', closeAll);
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') closeAll();
+        });
+    }
+
     // ── Saved Preferences Storage & Schema Validation ────────────────────────────
 
     function loadSavedPreferencesStore() {
@@ -4061,8 +4103,9 @@
             };
         });
 
-        // 2. Character limit validation listeners
+        // 2. Character limit validation listeners & inline field help popovers
         setupCharacterLimitValidations();
+        setupFieldHelpPopovers();
 
         // 3. Submit & Inline Save Preferences buttons
         const submitBtn = document.getElementById('btn-submit-form');

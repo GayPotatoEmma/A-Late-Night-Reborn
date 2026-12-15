@@ -1,10 +1,10 @@
 /* ============================================================================
-   A Late Night Reborn - Refresh [Beta] (Dreamscape Twilight Sky Engine)
-   Cleanly mountable & unmountable when toggling data-ui="refresh"
+   A Late Night Reborn - Dreamscape Twilight Sky Engine
    ============================================================================ */
 
 (function () {
   if (window.__alnrDreamscapeEngine) return;
+  document.documentElement.setAttribute('data-ui', 'refresh');
 
   var path = (window.location.pathname || '').toLowerCase();
   var isSubdir = /\/(ftb|ftm|chaotic|ba)\//.test(path);
@@ -1075,7 +1075,7 @@
   }
 
   function mount() {
-    if (mounted || !isRefreshActive()) return;
+    if (mounted) return;
     mounted = true;
     injectDesktopNav();
 
@@ -1093,36 +1093,11 @@
     startScrollAndParallax();
   }
 
-  function unmount() {
-    if (!mounted) return;
-    stopScrollAndParallax();
-    removeDesktopNav();
-
-    if (mountedKind === 'home') unmountHome();
-    else if (mountedKind === 'guide') unmountGuide();
-    else if (mountedKind === 'profile') unmountSignupsOrProfile('profile');
-    else if (mountedKind === 'signups') unmountSignupsOrProfile('signups');
-    else if (mountedKind === 'secondary') unmountSecondary();
-    else if (mountedKind === 'dashboard') unmountDashboard();
-
-    mountedKind = null;
-    mounted = false;
-  }
-
-  function sync() {
-    if (isRefreshActive()) mount();
-    else unmount();
-  }
-
-  window.__alnrDreamscapeEngine = { mount: mount, unmount: unmount, sync: sync };
-
-  window.addEventListener('alnr:uichange', function () {
-    sync();
-  });
+  window.__alnrDreamscapeEngine = { mount: mount };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', sync);
+    document.addEventListener('DOMContentLoaded', mount);
   } else {
-    sync();
+    mount();
   }
 })();

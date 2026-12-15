@@ -891,7 +891,7 @@ html[data-ui="refresh"] .ds-stats-ribbon-seg {
   border: none;
   padding: 0;
   cursor: pointer;
-  min-width: 10px;
+  min-width: 6px;
   transition: opacity 0.18s ease, filter 0.18s ease;
 }
 

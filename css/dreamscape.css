@@ -140,24 +140,6 @@ html[data-ui="refresh"] body {
   -webkit-font-smoothing: antialiased;
 }
 
-html[data-ui="refresh"] .bg-nebula {
-  display: none !important;
-}
-
-html[data-ui="refresh"] #stars-canvas {
-  opacity: 0.35;
-  z-index: 1;
-}
-
-html[data-ui="refresh"][data-theme="light"] #stars-canvas,
-html[data-ui="refresh"][data-theme="light-lite"] #stars-canvas {
-  opacity: 0.18;
-}
-
-html[data-ui="refresh"][data-theme$="-lite"] #stars-canvas {
-  display: none !important;
-}
-
 html[data-ui="refresh"] .site-wrapper {
   position: relative;
   z-index: 2;

@@ -1,7 +1,8 @@
 (function () {
   var STORAGE_KEY = 'alnr-theme';
-  var UI_STORAGE_KEY = 'alnr-ui-v2';
   var html = document.documentElement;
+  html.setAttribute('data-ui', 'refresh');
+  try { localStorage.removeItem('alnr-ui-v2'); } catch (e) {}
 
   var THEMES = {
     'dark': {
@@ -37,18 +38,11 @@
     }
     var theme = normalizeTheme(html.getAttribute('data-theme') || 'dark');
     var isLight = theme.indexOf('light') === 0;
-    var isRefresh = html.getAttribute('data-ui') === 'refresh';
     var isPastSky = typeof pastSky === 'boolean'
       ? pastSky
       : (document.body ? document.body.classList.contains('ds-past-sky') : false);
 
-    var color;
-    if (isRefresh) {
-      if (!isLight) color = '#0e0b22';
-      else color = isPastSky ? '#fdf6ef' : '#181436';
-    } else {
-      color = isLight ? '#f7f4fb' : '#0a0b1c';
-    }
+    var color = !isLight ? '#0e0b22' : (isPastSky ? '#fdf6ef' : '#181436');
     if (meta.getAttribute('content') !== color) {
       meta.setAttribute('content', color);
     }
@@ -100,37 +94,6 @@
     window.dispatchEvent(new CustomEvent('alnr:themechange', { detail: { theme: theme } }));
   }
 
-  function normalizeUi(ui) {
-    return ui === 'classic' ? 'classic' : 'refresh';
-  }
-
-  function applyUi(ui, animate) {
-    ui = normalizeUi(ui);
-    if (animate) {
-      html.classList.add('theme-transitioning');
-      setTimeout(function () {
-        html.classList.remove('theme-transitioning');
-      }, 320);
-    }
-
-    if (ui === 'refresh') {
-      html.setAttribute('data-ui', 'refresh');
-    } else {
-      html.removeAttribute('data-ui');
-    }
-
-    var classicToggle = document.getElementById('theme-classic-toggle');
-    if (classicToggle) {
-      var isClassic = ui === 'classic';
-      classicToggle.classList.toggle('active', isClassic);
-      classicToggle.setAttribute('aria-checked', isClassic ? 'true' : 'false');
-    }
-
-    try { localStorage.setItem(UI_STORAGE_KEY, ui); } catch (e) {}
-    syncThemeColor();
-    window.dispatchEvent(new CustomEvent('alnr:uichange', { detail: { ui: ui } }));
-  }
-
   window.alnrTheme = {
     get: function () {
       return normalizeTheme(html.getAttribute('data-theme') || 'dark');
@@ -139,11 +102,9 @@
       applyTheme(theme, true);
     },
     getUi: function () {
-      return html.getAttribute('data-ui') === 'refresh' ? 'refresh' : 'classic';
+      return 'refresh';
     },
-    setUi: function (ui) {
-      applyUi(ui, true);
-    },
+    setUi: function () {},
     syncThemeColor: syncThemeColor,
     themes: THEMES
   };
@@ -219,15 +180,11 @@
   window.alnrToast = showToast;
 
   var savedTheme = null;
-  var savedUi = null;
   try {
     savedTheme = localStorage.getItem(STORAGE_KEY);
-    savedUi = localStorage.getItem(UI_STORAGE_KEY);
   } catch (e) {}
   var initialTheme = normalizeTheme(savedTheme || html.getAttribute('data-theme') || 'dark');
-  var initialUi = normalizeUi(savedUi || 'refresh');
   applyTheme(initialTheme, false);
-  applyUi(initialUi, false);
 
   function setupThemeDropdown() {
     var btn = document.getElementById('theme-toggle');
@@ -259,10 +216,6 @@
       '</div>' +
       '<button type="button" class="popover-perf-row" id="theme-perf-toggle" role="switch" aria-checked="false">' +
         '<span class="popover-perf-label">Performance Mode</span>' +
-        '<span class="popover-switch" aria-hidden="true"><span class="popover-switch-thumb"></span></span>' +
-      '</button>' +
-      '<button type="button" class="popover-perf-row" id="theme-classic-toggle" role="switch" aria-checked="false">' +
-        '<span class="popover-perf-label">Classic</span>' +
         '<span class="popover-switch" aria-hidden="true"><span class="popover-switch-thumb"></span></span>' +
       '</button>';
     wrapper.appendChild(dropdown);
@@ -302,12 +255,6 @@
         var isLight = cur2.indexOf('light') === 0;
         var isLite2 = cur2.indexOf('lite') !== -1;
         applyTheme((isLight ? 'light' : 'dark') + (!isLite2 ? '-lite' : ''), true);
-        return;
-      }
-      var classicBtn = e.target.closest('#theme-classic-toggle');
-      if (classicBtn) {
-        var curUi = html.getAttribute('data-ui') === 'refresh' ? 'refresh' : 'classic';
-        applyUi(curUi === 'classic' ? 'refresh' : 'classic', true);
       }
     });
 
@@ -329,9 +276,7 @@
     };
 
     var current = html.getAttribute('data-theme') || 'dark';
-    var currentUi = html.getAttribute('data-ui') === 'refresh' ? 'refresh' : 'classic';
     applyTheme(current, false);
-    applyUi(currentUi, false);
   }
 
   if (document.readyState === 'loading') {

@@ -30,7 +30,6 @@
 
     function shouldAnimateRefresh() {
         const html = document.documentElement;
-        if (html.getAttribute('data-ui') !== 'refresh') return false;
         const theme = html.getAttribute('data-theme') || '';
         if (theme.indexOf('lite') !== -1) return false;
         try {
@@ -600,11 +599,6 @@
             const maxSlots = ev.max_slots || (ev.content_type === 'Chaotic' ? 24 : 48);
             const rosterCount = ev.roster_count || maxSlots;
             const fullTooltip = `Main roster is full (${rosterCount}/${maxSlots}) - signups are still open for backups`;
-            const statusBadge = ev.is_cancelled
-                ? `<span class="run-cancelled-badge"><span class="material-symbols-outlined" style="font-size: 0.95rem;">cancel</span> Cancelled</span>`
-                : ev.is_closed
-                    ? `<span class="run-closed-badge"><span class="material-symbols-outlined" style="font-size: 0.95rem;">lock</span> Closed (${ev.signup_count})</span>`
-                    : `<span class="run-card-count">${ev.is_roster_full ? `<span class="run-backups-icon" data-tooltip="${escapeHtml(fullTooltip)}" aria-label="${escapeHtml(fullTooltip)}"><span class="material-symbols-outlined">warning</span></span>` : ''}<span class="material-symbols-outlined" style="font-size: 1rem;">group</span> ${ev.signup_count} signed up</span>`;
 
             const cardTitleAttr = ev.is_cancelled
                 ? 'This run has been cancelled'
@@ -628,56 +622,35 @@
                 }
             }
 
-            if (document.documentElement.getAttribute('data-ui') === 'refresh') {
-                let rightBadgeHtml = '';
-                if (ev.is_cancelled) {
-                    rightBadgeHtml = `<span class="ds-run-status is-cancelled"><span class="material-symbols-outlined">cancel</span> Cancelled</span>`;
-                } else if (ev.is_closed) {
-                    rightBadgeHtml = `<span class="ds-run-status is-closed"><span class="material-symbols-outlined">lock</span> Closed (${ev.signup_count})</span>`;
-                } else if (ev.is_roster_full) {
-                    rightBadgeHtml = `<span class="ds-run-status is-full"><span class="material-symbols-outlined">group</span> ${ev.signup_count} / ${maxSlots}</span>`;
-                } else {
-                    rightBadgeHtml = `<span class="ds-run-status is-open"><span class="material-symbols-outlined">group</span> ${ev.signup_count} / ${maxSlots}</span>`;
-                }
-
-                const inlineWarnHtml = (ev.is_roster_full && !isDisabled)
-                    ? `<span class="run-backups-icon" data-tooltip="${escapeHtml(fullTooltip)}" aria-label="${escapeHtml(fullTooltip)}"><span class="material-symbols-outlined">warning</span></span>`
-                    : '';
-
-                return `
-                    <div class="run-select-card ds-run-card raid-${typeBadgeClass} ${isSelected ? 'selected' : ''} ${isDisabled ? 'is-closed' : ''} ${ev.is_cancelled ? 'is-cancelled' : ''}" data-run-id="${ev.id}" role="button" tabindex="${isDisabled ? '-1' : '0'}" aria-disabled="${isDisabled ? 'true' : 'false'}" aria-pressed="${isSelected ? 'true' : 'false'}" title="${cardTitleAttr}">
-                        <div class="ds-run-top">
-                            <div class="ds-run-title-group">
-                                <span class="run-type-badge ${typeBadgeClass}">${badgeLabel}</span>
-                                <span class="run-card-title">${escapeHtml(cleanRunTitle(ev.name))}</span>
-                                ${inlineWarnHtml}
-                            </div>
-                            ${rightBadgeHtml}
-                        </div>
-                        <div class="ds-run-bottom">
-                            <span class="run-card-time">
-                                <span class="material-symbols-outlined" style="font-size: 0.95rem;">schedule</span>
-                                <span>${escapeHtml(formatRunDateTime(ev))}</span>
-                            </span>
-                            ${userPillHtml}
-                        </div>
-                    </div>
-                `;
+            let rightBadgeHtml = '';
+            if (ev.is_cancelled) {
+                rightBadgeHtml = `<span class="ds-run-status is-cancelled"><span class="material-symbols-outlined">cancel</span> Cancelled</span>`;
+            } else if (ev.is_closed) {
+                rightBadgeHtml = `<span class="ds-run-status is-closed"><span class="material-symbols-outlined">lock</span> Closed (${ev.signup_count})</span>`;
+            } else if (ev.is_roster_full) {
+                rightBadgeHtml = `<span class="ds-run-status is-full"><span class="material-symbols-outlined">group</span> ${ev.signup_count} / ${maxSlots}</span>`;
+            } else {
+                rightBadgeHtml = `<span class="ds-run-status is-open"><span class="material-symbols-outlined">group</span> ${ev.signup_count} / ${maxSlots}</span>`;
             }
 
+            const inlineWarnHtml = (ev.is_roster_full && !isDisabled)
+                ? `<span class="run-backups-icon" data-tooltip="${escapeHtml(fullTooltip)}" aria-label="${escapeHtml(fullTooltip)}"><span class="material-symbols-outlined">warning</span></span>`
+                : '';
+
             return `
-                <div class="run-select-card ${isSelected ? 'selected' : ''} ${isDisabled ? 'is-closed' : ''} ${ev.is_cancelled ? 'is-cancelled' : ''}" data-run-id="${ev.id}" role="button" tabindex="${isDisabled ? '-1' : '0'}" aria-disabled="${isDisabled ? 'true' : 'false'}" aria-pressed="${isSelected ? 'true' : 'false'}" title="${cardTitleAttr}">
-                    <div class="run-card-top">
-                        <div class="run-card-header-left">
+                <div class="run-select-card ds-run-card raid-${typeBadgeClass} ${isSelected ? 'selected' : ''} ${isDisabled ? 'is-closed' : ''} ${ev.is_cancelled ? 'is-cancelled' : ''}" data-run-id="${ev.id}" role="button" tabindex="${isDisabled ? '-1' : '0'}" aria-disabled="${isDisabled ? 'true' : 'false'}" aria-pressed="${isSelected ? 'true' : 'false'}" title="${cardTitleAttr}">
+                    <div class="ds-run-top">
+                        <div class="ds-run-title-group">
                             <span class="run-type-badge ${typeBadgeClass}">${badgeLabel}</span>
                             <span class="run-card-title">${escapeHtml(cleanRunTitle(ev.name))}</span>
+                            ${inlineWarnHtml}
                         </div>
-                        ${statusBadge}
+                        ${rightBadgeHtml}
                     </div>
-                    <div class="run-card-time" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                        <span style="display: inline-flex; align-items: center; gap: 5px;">
+                    <div class="ds-run-bottom">
+                        <span class="run-card-time">
                             <span class="material-symbols-outlined" style="font-size: 0.95rem;">schedule</span>
-                            ${escapeHtml(formatRunDateTime(ev))}
+                            <span>${escapeHtml(formatRunDateTime(ev))}</span>
                         </span>
                         ${userPillHtml}
                     </div>
@@ -2777,23 +2750,6 @@
 
         const totalClears = Number(summary.total_clears || 0);
         const clearedRuns = Number(summary.cleared_runs || 0);
-        const distinctRaids = Number(summary.distinct_raids || byRaid.length || 0);
-        const raidingSince = formatStatsMonthYear(summary.first_run);
-        const topRaid = summary.top_raid || (byRaid[0] ? byRaid[0].raid : 'N/A');
-        const maxRaidRuns = byRaid.reduce((acc, r) => Math.max(acc, Number(r.runs || 0)), 1);
-
-        const breakdownRowsHtml = byRaid.map(r => {
-            const st = getRaidBadgeStyle(r.raid);
-            const pct = Math.max(6, Math.round((Number(r.runs || 0) / maxRaidRuns) * 100));
-            const isActive = activeStatsRaidFilter === r.raid;
-            return `
-                <button type="button" class="stats-raid-row${isActive ? ' is-active' : ''}" data-stats-raid="${escapeHtml(r.raid)}">
-                    <span class="stats-raid-badge ${st.cls}">${escapeHtml(st.label)}</span>
-                    <div class="stats-bar-track"><div class="stats-bar-fill" style="width: ${pct}%; background: ${st.grad};"></div></div>
-                    <div class="stats-raid-metrics"><strong>${r.runs}</strong> ${r.runs === 1 ? 'run' : 'runs'} &bull; ${r.clears} ${r.clears === 1 ? 'clear' : 'clears'}</div>
-                </button>
-            `;
-        }).join('');
 
         const filteredRuns = activeStatsRaidFilter === 'all'
             ? allRuns
@@ -2808,29 +2764,6 @@
             })
         ].join('');
 
-        const historyRowsHtml = visibleRuns.length > 0 ? visibleRuns.map(r => {
-            const st = getRaidBadgeStyle(r.raid);
-            const titleText = r.goal || 'Community Run';
-            const dateText = formatStatsFullDate(r.date) || r.date || '';
-            let pillText = r.result || (r.is_clear ? 'Cleared' : 'Completed');
-            if (r.is_clear && Number(r.clears || 0) > 1 && !/\d/.test(pillText)) {
-                pillText = `${r.clears} Clears`;
-            }
-            const pillCls = r.is_clear ? 'stats-result-pill' : 'stats-result-pill prog';
-            return `
-                <div class="stats-history-item">
-                    <div class="stats-history-left">
-                        <span class="stats-raid-badge ${st.cls}">${escapeHtml(st.label)}</span>
-                        <div>
-                            <div class="stats-history-title">${escapeHtml(titleText)}</div>
-                            <div class="stats-history-date">${escapeHtml(dateText)}</div>
-                        </div>
-                    </div>
-                    <span class="${pillCls}">${escapeHtml(pillText)}</span>
-                </div>
-            `;
-        }).join('') : `<div class="stats-empty-box">No runs found for this filter.</div>`;
-
         const showMoreHtml = filteredRuns.length > visibleRuns.length ? `
             <div class="stats-show-more-wrap">
                 <button type="button" class="btn-prefs-secondary" id="btn-stats-show-more">
@@ -2839,13 +2772,12 @@
             </div>
         ` : '';
 
-        const isRefreshUi = document.documentElement.getAttribute('data-ui') === 'refresh';
         const clearRatePct = totalRuns > 0 ? Math.round((clearedRuns / totalRuns) * 100) : 0;
 
         let historyContentHtml = '';
         if (visibleRuns.length === 0) {
             historyContentHtml = `<div class="stats-history-list"><div class="stats-empty-box">No runs found for this filter.</div></div>`;
-        } else if (isRefreshUi) {
+        } else {
             // Precompute full filtered month totals so monthly summary strip is accurate even before Show More
             const monthTotals = {};
             filteredRuns.forEach(r => {
@@ -2909,104 +2841,58 @@
                     </div>
                 `;
             }).join('') + `</div>`;
-        } else {
-            historyContentHtml = `<div class="stats-history-list">${historyRowsHtml}</div>`;
         }
 
-        let overviewCardHtml = '';
-        const shouldAnimateStatsIntro = isRefreshUi && activeProfileTab === 'stats' && statsNeedsCountUp;
-        if (isRefreshUi) {
-            const totalSumRuns = byRaid.reduce((acc, r) => acc + Number(r.runs || 0), 0) || 1;
-            const ribbonSegsHtml = byRaid.map(r => {
-                const st = getRaidBadgeStyle(r.raid);
-                const weight = Math.max(totalSumRuns * 0.025, Number(r.runs || 0));
-                const isActive = activeStatsRaidFilter === r.raid;
-                const isDim = activeStatsRaidFilter !== 'all' && !isActive;
-                return `<button type="button" class="ds-stats-ribbon-seg ${st.cls}${isActive ? ' is-active' : ''}${isDim ? ' is-dim' : ''}" style="flex: ${weight.toFixed(3)} 0 0;" data-stats-raid="${escapeHtml(r.raid)}" title="${escapeHtml(st.label)}: ${r.runs} ${r.runs === 1 ? 'run' : 'runs'}, ${r.clears} ${r.clears === 1 ? 'clear' : 'clears'}"></button>`;
-            }).join('');
+        const shouldAnimateStatsIntro = activeProfileTab === 'stats' && statsNeedsCountUp;
+        const ribbonSegsHtml = byRaid.map(r => {
+            const st = getRaidBadgeStyle(r.raid);
+            const weight = Math.max(0.001, Number(r.runs || 0));
+            const isActive = activeStatsRaidFilter === r.raid;
+            const isDim = activeStatsRaidFilter !== 'all' && !isActive;
+            return `<button type="button" class="ds-stats-ribbon-seg ${st.cls}${isActive ? ' is-active' : ''}${isDim ? ' is-dim' : ''}" style="flex: ${weight.toFixed(3)} 0 0;" data-stats-raid="${escapeHtml(r.raid)}" title="${escapeHtml(st.label)}: ${r.runs} ${r.runs === 1 ? 'run' : 'runs'}, ${r.clears} ${r.clears === 1 ? 'clear' : 'clears'}"></button>`;
+        }).join('');
 
-            const raidTilesHtml = byRaid.map(r => {
-                const st = getRaidBadgeStyle(r.raid);
-                const isActive = activeStatsRaidFilter === r.raid;
-                return `
-                    <button type="button" class="ds-stats-raid-tile ${st.cls}${isActive ? ' is-active' : ''}" data-stats-raid="${escapeHtml(r.raid)}">
-                        <div class="ds-stats-tile-top">
-                            <span class="ds-stats-tile-dot ${st.cls}"></span>
-                            <span class="ds-stats-tile-name">${escapeHtml(st.label)}</span>
-                        </div>
-                        <div class="ds-stats-tile-nums"><strong>${r.runs}</strong> ${r.runs === 1 ? 'run' : 'runs'} &bull; ${r.clears} ${r.clears === 1 ? 'clear' : 'clears'}</div>
-                    </button>
-                `;
-            }).join('');
-
-            overviewCardHtml = `
-                <div class="glass-card ds-stats-overview-card">
-                    <div class="ds-stats-open-grid">
-                        <div class="ds-stats-open-item">
-                            <div class="ds-stats-open-val" data-count-target="${totalRuns}">${totalRuns}</div>
-                            <div class="ds-stats-open-label">Total Runs</div>
-                        </div>
-                        <div class="ds-stats-open-item">
-                            <div class="ds-stats-open-val is-clears" data-count-target="${totalClears}">${totalClears}</div>
-                            <div class="ds-stats-open-label">Total Clears</div>
-                        </div>
-                        <div class="ds-stats-open-item">
-                            <div class="ds-stats-open-val is-rate" data-count-target="${clearRatePct}" data-count-suffix="%">${clearRatePct}%</div>
-                            <div class="ds-stats-open-label">Clear Rate</div>
-                        </div>
+        const raidTilesHtml = byRaid.map(r => {
+            const st = getRaidBadgeStyle(r.raid);
+            const isActive = activeStatsRaidFilter === r.raid;
+            return `
+                <button type="button" class="ds-stats-raid-tile ${st.cls}${isActive ? ' is-active' : ''}" data-stats-raid="${escapeHtml(r.raid)}">
+                    <div class="ds-stats-tile-top">
+                        <span class="ds-stats-tile-dot ${st.cls}"></span>
+                        <span class="ds-stats-tile-name">${escapeHtml(st.label)}</span>
                     </div>
+                    <div class="ds-stats-tile-nums"><strong>${r.runs}</strong> ${r.runs === 1 ? 'run' : 'runs'} &bull; ${r.clears} ${r.clears === 1 ? 'clear' : 'clears'}</div>
+                </button>
+            `;
+        }).join('');
 
-                    <div class="ds-stats-ribbon-wrap">
-                        <div class="ds-stats-ribbon${shouldAnimateStatsIntro ? ' ds-ribbon-enter' : ''}" role="group" aria-label="Raid breakdown proportion">
-                            ${ribbonSegsHtml}
-                        </div>
-                        <div class="ds-stats-raid-tiles">
-                            ${raidTilesHtml}
-                        </div>
+        const overviewCardHtml = `
+            <div class="glass-card ds-stats-overview-card">
+                <div class="ds-stats-open-grid">
+                    <div class="ds-stats-open-item">
+                        <div class="ds-stats-open-val" data-count-target="${totalRuns}">${totalRuns}</div>
+                        <div class="ds-stats-open-label">Total Runs</div>
+                    </div>
+                    <div class="ds-stats-open-item">
+                        <div class="ds-stats-open-val is-clears" data-count-target="${totalClears}">${totalClears}</div>
+                        <div class="ds-stats-open-label">Total Clears</div>
+                    </div>
+                    <div class="ds-stats-open-item">
+                        <div class="ds-stats-open-val is-rate" data-count-target="${clearRatePct}" data-count-suffix="%">${clearRatePct}%</div>
+                        <div class="ds-stats-open-label">Clear Rate</div>
                     </div>
                 </div>
-            `;
-        } else {
-            overviewCardHtml = `
-                <div class="glass-card">
-                    <div class="card-heading">
-                        <span class="material-symbols-outlined">bar_chart</span>
-                        <span>Run Stats Overview</span>
-                    </div>
 
-                    <div class="stats-summary-grid-3">
-                        <div class="stats-kpi-card" style="--kpi-accent: #b291f7;">
-                            <div class="stats-kpi-top"><span>Total Runs</span><span class="material-symbols-outlined">swords</span></div>
-                            <div class="stats-kpi-val">${totalRuns}</div>
-                            <div class="stats-kpi-sub">Across ${distinctRaids} ${distinctRaids === 1 ? 'raid' : 'raids'}</div>
-                        </div>
-                        <div class="stats-kpi-card" style="--kpi-accent: #6ee7b7;">
-                            <div class="stats-kpi-top"><span>Total Clears</span><span class="material-symbols-outlined">emoji_events</span></div>
-                            <div class="stats-kpi-val">${totalClears}</div>
-                            <div class="stats-kpi-sub">Across ${clearedRuns} cleared ${clearedRuns === 1 ? 'run' : 'runs'}</div>
-                        </div>
-                        <div class="stats-kpi-card" style="--kpi-accent: #e4c090;">
-                            <div class="stats-kpi-top"><span>Raiding Since</span><span class="material-symbols-outlined">calendar_month</span></div>
-                            <div class="stats-kpi-val" style="font-size: 1.45rem; padding-top: 3px;">${escapeHtml(raidingSince)}</div>
-                            <div class="stats-kpi-sub">Most played: ${escapeHtml(topRaid)}</div>
-                        </div>
+                <div class="ds-stats-ribbon-wrap">
+                    <div class="ds-stats-ribbon${shouldAnimateStatsIntro ? ' ds-ribbon-enter' : ''}" role="group" aria-label="Raid breakdown proportion">
+                        ${ribbonSegsHtml}
                     </div>
-
-                    <div class="stats-sub-section">
-                        <div class="stats-section-title" style="margin-bottom: 0.75rem;">
-                            <div class="stats-section-title-left">
-                                <span class="material-symbols-outlined">bar_chart</span>
-                                <span>Breakdown by Raid</span>
-                            </div>
-                            <span class="stats-section-hint">Click a raid to filter history</span>
-                        </div>
-                        <div class="stats-breakdown-box">
-                            ${breakdownRowsHtml}
-                        </div>
+                    <div class="ds-stats-raid-tiles">
+                        ${raidTilesHtml}
                     </div>
                 </div>
-            `;
-        }
+            </div>
+        `;
 
         container.innerHTML = `
             ${overviewCardHtml}
@@ -3024,7 +2910,7 @@
             </div>
         `;
 
-        if (isRefreshUi && activeProfileTab === 'stats' && statsNeedsCountUp) {
+        if (activeProfileTab === 'stats' && statsNeedsCountUp) {
             statsNeedsCountUp = false;
             container.querySelectorAll('.ds-stats-open-val[data-count-target]').forEach(el => {
                 const target = Number(el.getAttribute('data-count-target') || 0);
@@ -4320,15 +4206,5 @@
 
         await eventsPromise;
         await loadMySignups();
-
-        window.addEventListener('alnr:uichange', () => {
-            if (!IS_PROFILE_PAGE && typeof renderEventsGrid === 'function') {
-                renderEventsGrid();
-            }
-            if (IS_PROFILE_PAGE && cachedMyStats && typeof renderMyRunStats === 'function') {
-                renderMyRunStats();
-            }
-            syncProfileHero();
-        });
     });
 })();

@@ -6102,30 +6102,46 @@ html[data-theme^="dark"] .already-registered-roster-btn:hover {
   gap: 10px;
 }
 
-.lite-tools-bar {
+.lite-tools-bar,
+.lite-player-tools {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
 }
-.lite-search-row {
+.lite-search-row,
+.lite-search-wrap {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  width: 100%;
+}
+.lite-search-wrap > .material-symbols-outlined {
+  position: absolute;
+  left: 12px;
+  font-size: 1.1rem;
+  color: var(--ds-ink-muted);
+  pointer-events: none;
 }
 .lite-search-input {
+  width: 100%;
   flex: 1;
-  min-width: 180px;
+  min-width: 0;
   background: var(--ds-ground);
   border: 1.5px solid var(--ds-border-strong);
   border-radius: 12px;
   color: var(--ds-ink);
   font-family: var(--ds-sans);
   font-size: 0.88rem;
-  padding: 0.5rem 0.8rem;
+  padding: 0.55rem 0.85rem 0.55rem 2.35rem;
 }
-.lite-comp-strip {
+.lite-search-input:focus {
+  outline: none;
+  border-color: var(--ds-ftm);
+  box-shadow: 0 0 0 3px var(--ds-ftm-soft);
+}
+.lite-comp-strip,
+.lite-comp-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -6135,8 +6151,9 @@ html[data-theme^="dark"] .already-registered-roster-btn:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: 999px;
+  font-family: var(--ds-sans);
   font-size: 0.76rem;
   font-weight: 700;
   background: var(--ds-ground);
@@ -6150,6 +6167,10 @@ html[data-theme^="dark"] .already-registered-roster-btn:hover {
   background: var(--ds-ftm-soft);
   border-color: var(--ds-ftm);
   color: var(--ds-ftm);
+}
+.lite-comp-count {
+  opacity: 0.78;
+  font-weight: 600;
 }
 .lite-row-chips {
   display: flex;
@@ -6173,9 +6194,34 @@ html[data-theme^="dark"] .already-registered-roster-btn:hover {
 .lite-row-chip.is-role { background: var(--ds-ba-soft); color: var(--ds-ba); border-color: var(--ds-ba-border); }
 .lite-row-chip.is-group { background: var(--ds-ftm-soft); color: var(--ds-ftm); border-color: var(--ds-ftm-border); }
 
-.dashboard-state-card {
+.dashboard-state-card,
+.dash-state-card {
   max-width: 540px;
   margin: 0 auto;
   text-align: center;
   padding: 2.25rem 1.75rem;
+}
+.dash-state-icon {
+  font-size: 2.4rem;
+  color: var(--ds-ftm);
+  margin-bottom: 0.65rem;
+}
+.dash-state-title {
+  font-family: var(--ds-display);
+  font-size: 1.35rem;
+  color: var(--ds-ink);
+  margin-bottom: 0.45rem;
+}
+.dash-state-desc {
+  color: var(--ds-ink-2);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  margin-bottom: 1.35rem;
+}
+.dash-state-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }

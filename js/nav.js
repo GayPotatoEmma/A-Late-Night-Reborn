@@ -995,7 +995,7 @@
     wrap.appendChild(pillBtn);
     wrap.appendChild(popover);
 
-    var liveAnchor = document.getElementById('header-search-btn') || headerInner.querySelector('.theme-menu-wrapper') || document.getElementById('theme-toggle') || document.getElementById('header-profile-wrap');
+    var liveAnchor = document.getElementById('header-search-wrap') || document.getElementById('header-search-btn') || headerInner.querySelector('.theme-menu-wrapper') || document.getElementById('theme-toggle') || document.getElementById('header-profile-wrap');
     if (liveAnchor && liveAnchor.parentNode === headerInner) {
       headerInner.insertBefore(wrap, liveAnchor);
     } else {
@@ -1198,26 +1198,41 @@
       });
     }
 
-    // Add compact circular Search icon button into header (next to theme/profile controls)
+    // Add slide-out inline Search bar into header (next to theme/profile controls)
     var headerInner = document.querySelector('.site-header .header-inner');
+    var searchWrap = null;
     var searchBtn = null;
-    if (headerInner && !document.getElementById('header-search-btn')) {
-      searchBtn = document.createElement('button');
-      searchBtn.type = 'button';
-      searchBtn.id = 'header-search-btn';
-      searchBtn.className = 'header-search-btn';
-      searchBtn.title = 'Search guides (Ctrl+K)';
-      searchBtn.setAttribute('aria-label', 'Search guides (Ctrl+K)');
-      searchBtn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">search</span>';
+    var inlineInput = null;
+    var inlineClose = null;
+    var inlineResults = null;
+    if (headerInner && !document.getElementById('header-search-wrap')) {
+      searchWrap = document.createElement('div');
+      searchWrap.id = 'header-search-wrap';
+      searchWrap.className = 'header-search-wrap';
+      searchWrap.innerHTML =
+        '<div class="header-search-bar">' +
+          '<button type="button" id="header-search-btn" class="header-search-btn" title="Search guides (Ctrl+K)" aria-label="Search guides" aria-expanded="false">' +
+            '<span class="material-symbols-outlined" aria-hidden="true">search</span>' +
+          '</button>' +
+          '<input type="search" id="header-search-input" class="header-search-input" placeholder="Search guides..." autocomplete="off" aria-label="Search guides and mechanics" tabindex="-1" />' +
+          '<button type="button" id="header-search-close" class="header-search-close" aria-label="Close search" tabindex="-1">' +
+            '<span class="material-symbols-outlined" aria-hidden="true">close</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="header-search-results" id="header-search-results" role="listbox" hidden></div>';
       var anchor = headerInner.querySelector('.theme-menu-wrapper') || document.getElementById('theme-toggle') || document.getElementById('nav-toggle');
       if (anchor && anchor.parentNode === headerInner) {
-        headerInner.insertBefore(searchBtn, anchor);
+        headerInner.insertBefore(searchWrap, anchor);
       } else {
-        headerInner.appendChild(searchBtn);
+        headerInner.appendChild(searchWrap);
       }
+      searchBtn = document.getElementById('header-search-btn');
+      inlineInput = document.getElementById('header-search-input');
+      inlineClose = document.getElementById('header-search-close');
+      inlineResults = document.getElementById('header-search-results');
     }
 
-    // Create Quick Search modal
+    // Create Quick Search modal (Ctrl+K / Cmd+K / '/')
     var backdrop = document.createElement('div');
     backdrop.id = 'quick-search-backdrop';
     backdrop.className = 'quick-search-backdrop';
@@ -1241,54 +1256,118 @@
     var escBtn = document.getElementById('quick-search-esc');
     var activeIdx = 0;
     var currentMatches = [];
+    var inlineActiveIdx = 0;
+    var inlineMatches = [];
     var prevFocus = null;
 
-    function renderResults(query) {
+    function escSearch(v) {
+      return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function querySearchEntries(query, maxItems) {
       var q = String(query || '').trim().toLowerCase();
       var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-      if (!tokens.length) {
+      if (!tokens.length) return null;
+      return searchEntries.filter(function (item) {
+        var hay = (item.title + ' ' + item.sub + ' ' + item.tag).toLowerCase();
+        return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+      }).slice(0, maxItems || 18);
+    }
+
+    function buildResultsHtml(matches) {
+      if (!matches.length) {
+        return '<div class="quick-search-empty">No matching guides or mechanics found.</div>';
+      }
+      return matches.map(function (item, idx) {
+        return (
+          '<a href="' + escSearch(item.href) + '" class="quick-search-item' + (idx === 0 ? ' is-active' : '') + '" data-qs-idx="' + idx + '" role="option">' +
+            '<div style="min-width:0;">' +
+              '<div class="quick-search-item-title">' + escSearch(item.title) + '</div>' +
+              '<div class="quick-search-item-sub">' + escSearch(item.sub) + '</div>' +
+            '</div>' +
+            '<span class="quick-search-tag ' + escSearch(item.tagCls) + '">' + escSearch(item.tag) + '</span>' +
+          '</a>'
+        );
+      }).join('');
+    }
+
+    function renderResults(query) {
+      var matches = querySearchEntries(query, 18);
+      if (matches === null) {
         currentMatches = [];
         activeIdx = 0;
         resultsEl.innerHTML = '';
         resultsEl.hidden = true;
         return;
       }
-      resultsEl.hidden = false;
-      currentMatches = searchEntries.filter(function (item) {
-        var hay = (item.title + ' ' + item.sub + ' ' + item.tag).toLowerCase();
-        return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
-      }).slice(0, 18);
+      currentMatches = matches;
       activeIdx = 0;
-
-      if (!currentMatches.length) {
-        resultsEl.innerHTML = '<div class="quick-search-empty">No matching guides or mechanics found.</div>';
-        return;
-      }
-
-      resultsEl.innerHTML = currentMatches.map(function (item, idx) {
-        var esc = function (v) { return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-        return (
-          '<a href="' + esc(item.href) + '" class="quick-search-item' + (idx === 0 ? ' is-active' : '') + '" data-qs-idx="' + idx + '" role="option">' +
-            '<div style="min-width:0;">' +
-              '<div class="quick-search-item-title">' + esc(item.title) + '</div>' +
-              '<div class="quick-search-item-sub">' + esc(item.sub) + '</div>' +
-            '</div>' +
-            '<span class="quick-search-tag ' + esc(item.tagCls) + '">' + esc(item.tag) + '</span>' +
-          '</a>'
-        );
-      }).join('');
+      resultsEl.hidden = false;
+      resultsEl.innerHTML = buildResultsHtml(currentMatches);
     }
 
-    function updateActiveItem() {
-      var links = resultsEl.querySelectorAll('.quick-search-item');
+    function renderInlineResults(query) {
+      if (!inlineResults) return;
+      var matches = querySearchEntries(query, 12);
+      if (matches === null) {
+        inlineMatches = [];
+        inlineActiveIdx = 0;
+        inlineResults.innerHTML = '';
+        inlineResults.hidden = true;
+        return;
+      }
+      inlineMatches = matches;
+      inlineActiveIdx = 0;
+      inlineResults.hidden = false;
+      inlineResults.innerHTML = buildResultsHtml(inlineMatches);
+    }
+
+    function updateActiveItemIn(container, idx) {
+      if (!container) return;
+      var links = container.querySelectorAll('.quick-search-item');
       links.forEach(function (el, i) {
-        var isOn = i === activeIdx;
+        var isOn = i === idx;
         el.classList.toggle('is-active', isOn);
         if (isOn) el.scrollIntoView({ block: 'nearest' });
       });
     }
 
+    function openInlineSearch() {
+      if (!searchWrap || !inlineInput) return;
+      if (window.alnrHeaderProfile && typeof window.alnrHeaderProfile.close === 'function') {
+        window.alnrHeaderProfile.close();
+      }
+      if (window.alnrTheme && typeof window.alnrTheme.closeDropdown === 'function') {
+        window.alnrTheme.closeDropdown();
+      }
+      searchWrap.classList.add('is-open');
+      if (searchBtn) searchBtn.setAttribute('aria-expanded', 'true');
+      inlineInput.tabIndex = 0;
+      if (inlineClose) inlineClose.tabIndex = 0;
+      renderInlineResults(inlineInput.value);
+      setTimeout(function () { inlineInput.focus(); }, 40);
+    }
+
+    function closeInlineSearch(restoreFocus) {
+      if (!searchWrap || !searchWrap.classList.contains('is-open')) return;
+      searchWrap.classList.remove('is-open');
+      if (searchBtn) searchBtn.setAttribute('aria-expanded', 'false');
+      if (inlineInput) {
+        inlineInput.value = '';
+        inlineInput.tabIndex = -1;
+      }
+      if (inlineClose) inlineClose.tabIndex = -1;
+      if (inlineResults) {
+        inlineResults.innerHTML = '';
+        inlineResults.hidden = true;
+      }
+      inlineMatches = [];
+      inlineActiveIdx = 0;
+      if (restoreFocus && searchBtn) searchBtn.focus();
+    }
+
     function openSearch() {
+      closeInlineSearch(false);
       prevFocus = document.activeElement;
       backdrop.hidden = false;
       document.body.style.overflow = 'hidden';
@@ -1305,7 +1384,60 @@
       prevFocus = null;
     }
 
-    if (searchBtn) searchBtn.addEventListener('click', openSearch);
+    if (searchBtn) {
+      searchBtn.addEventListener('click', function () {
+        if (searchWrap && searchWrap.classList.contains('is-open')) {
+          if (inlineInput && inlineInput.value.trim()) {
+            inlineInput.focus();
+          } else {
+            closeInlineSearch(false);
+          }
+        } else {
+          openInlineSearch();
+        }
+      });
+    }
+    if (inlineClose) {
+      inlineClose.addEventListener('click', function () {
+        closeInlineSearch(true);
+      });
+    }
+    if (inlineInput) {
+      inlineInput.addEventListener('input', function () {
+        renderInlineResults(inlineInput.value);
+      });
+      inlineInput.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowDown') {
+          ev.preventDefault();
+          if (inlineMatches.length) {
+            inlineActiveIdx = (inlineActiveIdx + 1) % inlineMatches.length;
+            updateActiveItemIn(inlineResults, inlineActiveIdx);
+          }
+        } else if (ev.key === 'ArrowUp') {
+          ev.preventDefault();
+          if (inlineMatches.length) {
+            inlineActiveIdx = (inlineActiveIdx - 1 + inlineMatches.length) % inlineMatches.length;
+            updateActiveItemIn(inlineResults, inlineActiveIdx);
+          }
+        } else if (ev.key === 'Enter') {
+          var chosen = inlineMatches[inlineActiveIdx];
+          if (chosen && chosen.href) {
+            ev.preventDefault();
+            closeInlineSearch(false);
+            window.location.href = chosen.href;
+          }
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          closeInlineSearch(true);
+        }
+      });
+    }
+    document.addEventListener('click', function (ev) {
+      if (searchWrap && searchWrap.classList.contains('is-open') && !searchWrap.contains(ev.target)) {
+        closeInlineSearch(false);
+      }
+    });
+
     if (escBtn) escBtn.addEventListener('click', closeSearch);
     backdrop.addEventListener('click', function (ev) {
       if (ev.target === backdrop) closeSearch();
@@ -1318,13 +1450,13 @@
         ev.preventDefault();
         if (currentMatches.length) {
           activeIdx = (activeIdx + 1) % currentMatches.length;
-          updateActiveItem();
+          updateActiveItemIn(resultsEl, activeIdx);
         }
       } else if (ev.key === 'ArrowUp') {
         ev.preventDefault();
         if (currentMatches.length) {
           activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
-          updateActiveItem();
+          updateActiveItemIn(resultsEl, activeIdx);
         }
       } else if (ev.key === 'Enter') {
         var chosen = currentMatches[activeIdx];
@@ -1352,7 +1484,7 @@
 
       if (ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         ev.preventDefault();
-        openSearch();
+        openInlineSearch();
         return;
       }
 

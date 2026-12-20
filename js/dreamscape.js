@@ -762,8 +762,19 @@
   /* ── 5. Page Mount & Clean Unmount ───────────────────────────────────────── */
   function mountHome() {
     var main = document.querySelector('main.main-content');
-    var hero = main ? main.querySelector(':scope > section.hero') : null;
-    var workspace = main ? main.querySelector(':scope > .home-workspace-grid') : null;
+    if (!main) return false;
+
+    var existingSky = main.querySelector(':scope > .ds-home-sky');
+    var existingLand = main.querySelector(':scope > .ds-cloud-land');
+    if (existingSky && existingLand) {
+      document.body.classList.add('ds-page-home');
+      mountedKind = 'home';
+      mountHomeMotion();
+      return true;
+    }
+
+    var hero = main.querySelector(':scope > section.hero');
+    var workspace = main.querySelector(':scope > .home-workspace-grid');
     if (!hero || !workspace) return false;
 
     document.body.classList.add('ds-page-home');
@@ -1095,7 +1106,9 @@
 
   window.__alnrDreamscapeEngine = { mount: mount };
 
-  if (document.readyState === 'loading') {
+  if (document.body && document.querySelector('main.main-content')) {
+    mount();
+  } else if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mount);
   } else {
     mount();

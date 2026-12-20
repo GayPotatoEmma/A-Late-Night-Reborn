@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-ui="refresh">
+<html lang="en" data-ui="refresh" data-theme="dark">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="css/dreamscape.css?v=14" />
     <script>try{var _t=localStorage.getItem('alnr-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}if(window.location.protocol!=='file:'&&location.pathname.endsWith('.html')){var _c=location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');history.replaceState(null,'',_c+location.search+location.hash);}</script>
 </head>
-<body>
+<body class="ds-page-home ds-home-raid-picker">
 
 
     <div class="site-wrapper">
@@ -41,6 +41,10 @@
                 <a href="/">
                     <span class="header-site-name">A Late Night Reborn</span>
                 </a>
+                <nav class="ds-header-nav" aria-label="Primary">
+                    <a class="ds-header-link is-active" href="/">Guides</a>
+                    <a class="ds-header-link" href="/signups">Signups</a>
+                </nav>
                 <a href="https://discord.gg/alnr" target="_blank" rel="noopener" class="header-discord">Discord</a>
 
                 <button class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
@@ -51,19 +55,68 @@
         <!-- ── Main ── -->
         <main class="main-content">
 
-            <section class="hero">
-                <h1 class="hero-heading">A Late Night Reborn</h1>
-                <p class="hero-sub">
-                    A Late Night Reborn's guides for Field Operation Raids, covering how our community clears each section. Pick a raid to get started.
-                </p>
-                <div class="hero-actions">
-                    <a href="signups.html" class="hero-cta-btn">
-                        <span class="material-symbols-outlined">calendar_month</span>
-                        <span>View Upcoming Runs</span>
-                    </a>
+            <div class="ds-home-sky">
+                <div class="ds-sky-art">
+                    <svg viewBox="0 0 1440 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="dsMoonGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fdd4c9" stop-opacity="0.50"/>
+                                <stop offset="52%" stop-color="#fdd4c9" stop-opacity="0.16"/>
+                                <stop offset="100%" stop-color="#fdd4c9" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="dsSoftStarGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#ebd09b" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#ebd09b" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <g class="ds-parallax-moon">
+                            <circle cx="1165" cy="222" r="195" fill="url(#dsMoonGlow)"/>
+                            <circle cx="942" cy="148" r="46" fill="url(#dsSoftStarGlow)"/>
+                            <g class="ds-anim-moon">
+                                <path d="M1156 124 A98 98 0 1 0 1222 294 A75 75 0 1 1 1156 124 Z" fill="#fdd4c9"/>
+                            </g>
+                            <g class="ds-anim-star">
+                                <path d="M942 122 L947 143 L968 148 L947 153 L942 174 L937 153 L916 148 L937 143 Z" fill="#ebd09b"/>
+                            </g>
+                            <g class="ds-anim-star-2">
+                                <path d="M838 206 L842 219 L855 223 L842 227 L838 240 L834 227 L821 223 L834 219 Z" fill="#ebd09b" opacity="0.92"/>
+                            </g>
+                            <path d="M1312 138 L1315 148 L1325 151 L1315 154 L1312 164 L1309 154 L1299 151 L1309 148 Z" fill="#fdd4c9" opacity="0.9"/>
+                            <path d="M1018 254 L1020 262 L1028 264 L1020 266 L1018 274 L1016 266 L1008 264 L1016 262 Z" fill="#fdd4c9" opacity="0.82"/>
+                            <circle cx="710" cy="116" r="2.6" fill="#ffffff" opacity="0.78"/>
+                            <circle cx="788" cy="96" r="2.1" fill="#ebd09b" opacity="0.82"/>
+                            <circle cx="1048" cy="106" r="2.3" fill="#ffffff" opacity="0.74"/>
+                            <circle cx="1296" cy="232" r="2.5" fill="#ffffff" opacity="0.78"/>
+                            <circle cx="640" cy="172" r="2" fill="#fdd4c9" opacity="0.68"/>
+                            <circle cx="520" cy="116" r="2.1" fill="#ffffff" opacity="0.52"/>
+                            <circle cx="892" cy="286" r="2.1" fill="#ffffff" opacity="0.65"/>
+                            <circle cx="1372" cy="166" r="2.2" fill="#ebd09b" opacity="0.78"/>
+                        </g>
+                        <g class="ds-parallax-tower">
+                            <path d="M-40 404 Q140 326 320 384 Q510 318 710 382 Q930 312 1150 378 Q1310 330 1480 368 L1480 500 L-40 500 Z" fill="#352864" opacity="0.56"/>
+                        </g>
+                        <g class="ds-parallax-cloud ds-anim-cloud-slow">
+                            <path d="M-40 428 Q115 352 270 404 Q430 340 600 400 Q780 336 980 394 Q1180 330 1480 390 L1480 500 L-40 500 Z" fill="#523f85" opacity="0.74"/>
+                            <path d="M-40 454 Q170 394 350 438 Q560 380 780 436 Q1020 378 1260 430 Q1380 402 1480 424 L1480 500 L-40 500 Z" fill="#775ea0" opacity="0.46"/>
+                        </g>
+                        <path d="M0 462 Q185 404 380 450 Q585 396 815 452 Q1055 402 1265 446 Q1375 426 1440 442 L1440 502 L0 502 Z" fill="var(--ds-ground)"/>
+                    </svg>
                 </div>
-            </section>
+                <section class="hero">
+                    <h1 class="hero-heading">A Late Night Reborn</h1>
+                    <p class="hero-sub">
+                        A Late Night Reborn's guides for Field Operation Raids, covering how our community clears each section. Pick a raid to get started.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="signups.html" class="hero-cta-btn">
+                            <span class="material-symbols-outlined">calendar_month</span>
+                            <span>View Upcoming Runs</span>
+                        </a>
+                    </div>
+                </section>
+            </div>
 
+            <div class="ds-cloud-land">
             <div class="home-workspace-grid">
                 <aside class="home-sidebar" aria-label="Raid Selector">
                     <!-- ── Sleek Raid Tab Navigation ── -->
@@ -321,6 +374,7 @@
 
                 </div>
             </div>
+            </div>
 
         </main>
 
@@ -394,6 +448,6 @@
         })();
     </script>
     <script src="js/nav.js?v=13" defer></script>
-    <script src="js/dreamscape.js?v=11" defer></script>
+    <script src="js/dreamscape.js?v=12"></script>
 </body>
 </html>

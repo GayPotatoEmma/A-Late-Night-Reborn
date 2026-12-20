@@ -338,6 +338,7 @@
         const fieldsSection = document.getElementById('signup-fields-section');
         const connectPrompt = document.getElementById('signup-connect-prompt');
         const alreadyRegisteredBox = document.getElementById('signup-already-registered-box');
+        const selectedRunBannerWrap = document.getElementById('selected-run-banner-wrap');
         const fullWarningBanner = document.getElementById('selected-run-full-warning');
         const fullWarningCounts = document.getElementById('selected-run-full-counts');
         const promptIcon = connectPrompt ? connectPrompt.querySelector('.signup-connect-icon') : null;
@@ -364,13 +365,38 @@
                 if (alreadyRegisteredBox) {
                     alreadyRegisteredBox.style.display = 'flex';
                     const titleEl = document.getElementById('already-registered-title');
+                    const pillEl = document.getElementById('already-registered-run-pill');
                     const descEl = document.getElementById('already-registered-desc');
-                    const charText = existingSignup.character_name ? ` as <strong>${escapeHtml(existingSignup.character_name)}</strong>` : '';
                     if (titleEl) {
-                        titleEl.innerHTML = `You're already signed up for this run${charText}.`;
+                        if (existingSignup.character_name) {
+                            titleEl.innerHTML = `You're signed up as <span>${escapeHtml(existingSignup.character_name)}</span>`;
+                        } else {
+                            titleEl.textContent = `You're signed up for this run`;
+                        }
+                    }
+                    if (pillEl) {
+                        if (selectedEvent) {
+                            const ct = String(selectedEvent.content_type || 'FT:B');
+                            let ctCls = 'ftb';
+                            if (ct === 'FT:M') ctCls = 'ftm';
+                            else if (ct === 'Chaotic') ctCls = 'chaotic';
+                            else if (ct === 'BA') ctCls = 'ba';
+                            else if (ct === 'DRS') ctCls = 'drs';
+                            const cleanName = cleanRunTitle(selectedEvent.name || '');
+                            const timeLabel = formatRunDateTime(selectedEvent);
+                            pillEl.innerHTML = `
+                                <span class="already-registered-raid-tag is-${ctCls}">${escapeHtml(ct)}</span>
+                                <span class="already-registered-run-name">${escapeHtml(cleanName)}</span>
+                                <span class="already-registered-sep" aria-hidden="true">&bull;</span>
+                                <span class="already-registered-run-time">${escapeHtml(timeLabel)}</span>
+                            `;
+                            pillEl.style.display = 'inline-flex';
+                        } else {
+                            pillEl.style.display = 'none';
+                        }
                     }
                     if (descEl) {
-                        descEl.innerHTML = `Need to change something? Please make a ticket in our <a href="https://discord.gg/alnr" target="_blank" rel="noopener" style="color: var(--accent-rose); font-weight: 600; text-decoration: underline;">Discord</a>.`;
+                        descEl.innerHTML = `Need to update roles or withdraw? Open a ticket in our <a href="https://discord.gg/alnr" target="_blank" rel="noopener">Discord</a>.`;
                     }
                     const calBtn = document.getElementById('btn-already-registered-calendar');
                     if (calBtn) {
@@ -448,6 +474,10 @@
                     if (inlineBtn) inlineBtn.onclick = initiateDiscordLogin;
                 }
             }
+        }
+
+        if (selectedRunBannerWrap) {
+            selectedRunBannerWrap.style.display = isAlreadySignedUp ? 'none' : 'flex';
         }
 
         if (fullWarningBanner) {

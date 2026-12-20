@@ -603,7 +603,12 @@
 
     workspaceGrid.appendChild(sidebar);
     workspaceGrid.appendChild(mainCol);
-    mainEl.appendChild(workspaceGrid);
+    var guideBodyWrap = mainEl.querySelector(':scope > .ds-guide-body-wrap');
+    (guideBodyWrap || mainEl).appendChild(workspaceGrid);
+
+    if (window.__alnrDreamscapeEngine && typeof window.__alnrDreamscapeEngine.mountGuideMotion === 'function') {
+      window.__alnrDreamscapeEngine.mountGuideMotion();
+    }
 
     // Scroll-spy for TOC links
     var ticking = false;

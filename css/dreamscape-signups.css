@@ -2310,31 +2310,61 @@ html[data-ui="refresh"][data-theme^="dark"] .field-help-popover-list strong {
   color: #ffffff;
 }
 
-/* Already Registered Add to Calendar Button (Dreamscape Refresh) */
+/* Already Registered Card (Dreamscape Refresh - Option B) */
+html[data-ui="refresh"] #signup-form-card .already-registered-card {
+  padding: 1.5rem 0.75rem 0.95rem !important;
+}
+
+html[data-ui="refresh"] .already-registered-title {
+  font-family: var(--ds-display) !important;
+  color: var(--ds-ink) !important;
+}
+
+html[data-ui="refresh"] .already-registered-run-pill {
+  background: var(--ds-ground) !important;
+  border-color: var(--ds-border) !important;
+  color: var(--ds-ink-2) !important;
+}
+
+html[data-ui="refresh"] .already-registered-run-name {
+  color: var(--ds-ink) !important;
+}
+
+html[data-ui="refresh"] .already-registered-footer {
+  color: var(--ds-ink-muted) !important;
+}
+
+html[data-ui="refresh"] .already-registered-footer a {
+  color: var(--ds-ftm) !important;
+}
+
+html[data-ui="refresh"][data-theme^="dark"] .already-registered-footer a {
+  color: var(--ds-moon) !important;
+}
+
 html[data-ui="refresh"] .signup-calendar-btn {
-  background: var(--ds-surface-soft);
-  border: 1.5px solid var(--ds-border-strong);
-  border-radius: 13px;
-  color: var(--ds-ink);
-  font-weight: 700;
+  background: var(--ds-ftm-soft) !important;
+  border: 1.5px solid var(--ds-ftm-border) !important;
+  border-radius: 999px !important;
+  color: var(--ds-ftm) !important;
 }
 
 html[data-ui="refresh"] .signup-calendar-btn:hover {
-  background: var(--ds-surface);
-  border-color: var(--ds-lavender, #8b5cf6);
-  color: var(--ds-ink);
-  box-shadow: 0 8px 22px rgba(24, 20, 54, 0.16);
+  background: rgba(129, 82, 220, 0.18) !important;
+  border-color: var(--ds-ftm) !important;
+  color: var(--ds-ink) !important;
+  box-shadow: 0 6px 18px rgba(129, 82, 220, 0.16) !important;
 }
 
 html[data-ui="refresh"][data-theme^="dark"] .signup-calendar-btn {
-  background: rgba(167, 139, 250, 0.14);
-  border-color: rgba(235, 208, 155, 0.34);
-  color: #f4ecff;
+  background: rgba(178, 139, 248, 0.15) !important;
+  border-color: rgba(178, 139, 248, 0.42) !important;
+  color: #f3eaff !important;
 }
 
 html[data-ui="refresh"][data-theme^="dark"] .signup-calendar-btn:hover {
-  background: rgba(167, 139, 250, 0.24);
-  border-color: rgba(253, 212, 201, 0.6);
-  color: #ffffff;
-  box-shadow: 0 8px 22px rgba(124, 58, 237, 0.28);
+  background: rgba(178, 139, 248, 0.26) !important;
+  border-color: rgba(216, 180, 254, 0.72) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.28) !important;
 }

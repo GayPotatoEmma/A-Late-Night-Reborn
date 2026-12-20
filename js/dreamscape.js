@@ -635,7 +635,7 @@
 
   function mountGuideMotion() {
     var tocList = document.querySelector('.ds-guide-body-wrap .guide-toc-list');
-    if (!tocList) return;
+    if (!tocList || tocList.querySelector('.ds-toc-indicator')) return;
 
     var indicator = document.createElement('span');
     indicator.className = 'ds-toc-indicator';
@@ -1104,7 +1104,7 @@
     startScrollAndParallax();
   }
 
-  window.__alnrDreamscapeEngine = { mount: mount };
+  window.__alnrDreamscapeEngine = { mount: mount, mountGuideMotion: mountGuideMotion };
 
   if (document.body && document.querySelector('main.main-content')) {
     mount();

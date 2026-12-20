@@ -25,8 +25,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
     <link rel="stylesheet" href="css/style.css?v=12" />
     <link rel="stylesheet" href="css/dreamscape.css?v=14" />
-    <link rel="stylesheet" href="css/signups.css?v=12" />
-    <link rel="stylesheet" href="css/dreamscape-signups.css?v=12" />
+    <link rel="stylesheet" href="css/signups.css?v=13" />
+    <link rel="stylesheet" href="css/dreamscape-signups.css?v=13" />
     <script>try{var _t=localStorage.getItem('alnr-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}if(window.location.protocol!=='file:'&&location.pathname.endsWith('.html')){var _c=location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');history.replaceState(null,'',_c+location.search+location.hash);}</script>
 </head>
 <body>
@@ -177,10 +177,14 @@
                                 <div class="signup-connect-desc" id="already-registered-desc">
                                     Need to change something? Please make a ticket in our <a href="https://discord.gg/alnr" target="_blank" rel="noopener" style="color: var(--accent-rose); font-weight: 600; text-decoration: underline;">Discord</a>.
                                 </div>
-                                <div style="margin-top: 0.85rem;">
+                                <div class="already-registered-actions" id="already-registered-actions">
                                     <a href="https://discord.gg/alnr" target="_blank" rel="noopener" class="auth-btn-discord" style="padding: 0.65rem 1.25rem;">
                                         <span>Open Discord</span>
                                         <span class="material-symbols-outlined" style="font-size: 1.1rem;">open_in_new</span>
+                                    </a>
+                                    <a href="#" id="btn-already-registered-calendar" target="_blank" rel="noopener noreferrer" class="signup-calendar-btn" style="display: none;">
+                                        <span class="material-symbols-outlined" style="font-size: 1.1rem;">calendar_add_on</span>
+                                        <span>Add to Calendar</span>
                                     </a>
                                 </div>
                             </div>
@@ -380,6 +384,6 @@
     <script src="js/nav.js?v=13" defer></script>
     <script src="js/dreamscape.js?v=11" defer></script>
     <script src="js/signup-data.js?v=1" defer></script>
-    <script src="js/signups.js?v=18" defer></script>
+    <script src="js/signups.js?v=19" defer></script>
 </body>
 </html>

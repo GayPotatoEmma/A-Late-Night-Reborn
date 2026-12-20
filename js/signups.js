@@ -319,6 +319,21 @@
         updateSignupAuthVisibility();
     }
 
+    function buildFallbackGcalUrl(ev) {
+        if (!ev || ev.is_cancelled || !ev.start_time) return '';
+        const startMs = Number(ev.start_time) * 1000;
+        if (!Number.isFinite(startMs) || startMs <= 0) return '';
+        const fmt = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+        const startStr = fmt(startMs);
+        const endStr = fmt(startMs + 3 * 3600 * 1000);
+        const params = new URLSearchParams({
+            action: 'TEMPLATE',
+            text: ev.name || 'ALNR Community Run',
+            dates: `${startStr}/${endStr}`
+        });
+        return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
     function updateSignupAuthVisibility() {
         const fieldsSection = document.getElementById('signup-fields-section');
         const connectPrompt = document.getElementById('signup-connect-prompt');
@@ -356,6 +371,17 @@
                     }
                     if (descEl) {
                         descEl.innerHTML = `Need to change something? Please make a ticket in our <a href="https://discord.gg/alnr" target="_blank" rel="noopener" style="color: var(--accent-rose); font-weight: 600; text-decoration: underline;">Discord</a>.`;
+                    }
+                    const calBtn = document.getElementById('btn-already-registered-calendar');
+                    if (calBtn) {
+                        const calUrl = existingSignup.gcal_url || buildFallbackGcalUrl(selectedEvent);
+                        if (calUrl && !existingSignup.is_cancelled) {
+                            calBtn.href = calUrl;
+                            calBtn.style.display = 'inline-flex';
+                        } else {
+                            calBtn.removeAttribute('href');
+                            calBtn.style.display = 'none';
+                        }
                     }
                 }
             } else {

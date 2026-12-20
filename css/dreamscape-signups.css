@@ -2309,3 +2309,32 @@ html[data-ui="refresh"][data-theme^="dark"] .field-help-popover-title {
 html[data-ui="refresh"][data-theme^="dark"] .field-help-popover-list strong {
   color: #ffffff;
 }
+
+/* Already Registered Add to Calendar Button (Dreamscape Refresh) */
+html[data-ui="refresh"] .signup-calendar-btn {
+  background: var(--ds-surface-soft);
+  border: 1.5px solid var(--ds-border-strong);
+  border-radius: 13px;
+  color: var(--ds-ink);
+  font-weight: 700;
+}
+
+html[data-ui="refresh"] .signup-calendar-btn:hover {
+  background: var(--ds-surface);
+  border-color: var(--ds-lavender, #8b5cf6);
+  color: var(--ds-ink);
+  box-shadow: 0 8px 22px rgba(24, 20, 54, 0.16);
+}
+
+html[data-ui="refresh"][data-theme^="dark"] .signup-calendar-btn {
+  background: rgba(167, 139, 250, 0.14);
+  border-color: rgba(235, 208, 155, 0.34);
+  color: #f4ecff;
+}
+
+html[data-ui="refresh"][data-theme^="dark"] .signup-calendar-btn:hover {
+  background: rgba(167, 139, 250, 0.24);
+  border-color: rgba(253, 212, 201, 0.6);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(124, 58, 237, 0.28);
+}

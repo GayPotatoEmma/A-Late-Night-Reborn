@@ -3846,6 +3846,54 @@
   color: #1c152b;
 }
 
+/* ── Already Registered Action Buttons (Discord + Add to Calendar) ──────────── */
+.already-registered-actions {
+  margin-top: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.signup-calendar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: rgba(178, 145, 247, 0.14);
+  border: 1px solid rgba(178, 145, 247, 0.42);
+  color: #e9d5ff;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.signup-calendar-btn:hover {
+  background: rgba(178, 145, 247, 0.26);
+  border-color: rgba(216, 180, 254, 0.72);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+}
+
+[data-theme^="light"] .signup-calendar-btn {
+  background: rgba(109, 74, 200, 0.1);
+  border-color: rgba(109, 74, 200, 0.34);
+  color: #4c2d96;
+}
+
+[data-theme^="light"] .signup-calendar-btn:hover {
+  background: rgba(109, 74, 200, 0.18);
+  border-color: rgba(109, 74, 200, 0.58);
+  color: #311a69;
+  box-shadow: 0 6px 18px rgba(109, 74, 200, 0.18);
+}
+
 
 
 

@@ -2,11 +2,6 @@
    A Late Night Reborn | Run Signups Styles
    ===================================================== */
 
-.main-content {
-  max-width: 1600px;
-  padding: 1.5rem 1.5rem 3.5rem;
-}
-
 .signups-container {
   max-width: 100%;
   width: 100%;
@@ -136,10 +131,6 @@
 }
 
 @media (min-width: 1024px) {
-  .main-content {
-    padding: 1.5rem 2rem 3.5rem;
-  }
-
   .signups-top-bar {
     flex-direction: row;
     align-items: center;
@@ -5944,6 +5935,12 @@ html[data-theme^="dark"] .already-registered-status-chip.is-standby { color: #fd
   color: var(--ds-ink-2);
 }
 
+body.ds-page-signups #signup-form-card,
+#profile-panel-signups > .glass-card,
+.my-signup-item {
+  overflow: visible;
+}
+
 .cal-menu-wrap {
   position: relative;
   display: inline-flex;
@@ -5963,6 +5960,10 @@ html[data-theme^="dark"] .already-registered-status-chip.is-standby { color: #fd
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+.modal-footer .cal-menu-dropdown {
+  top: auto;
+  bottom: calc(100% + 8px);
 }
 .cal-menu-dropdown[hidden] { display: none !important; }
 .cal-menu-item {

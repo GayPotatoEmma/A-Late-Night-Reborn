@@ -7,16 +7,18 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>Dashboard | A Late Night Reborn</title>
     <link rel="icon" href="assets/alnr%20logo.png" type="image/png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/alnr%20logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
-    <link rel="stylesheet" href="css/style.css?v=12" />
-    <link rel="stylesheet" href="css/dreamscape.css?v=14" />
-    <link rel="stylesheet" href="css/signups.css?v=11" />
-    <link rel="stylesheet" href="css/dreamscape-signups.css?v=12" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,arrow_downward,arrow_forward,assignment,assignment_ind,auto_awesome,auto_fix_high,badge,bar_chart,bookmark_add,bookmark_added,bookmark_check,calendar_add_on,calendar_month,cancel,chat,check,check_circle,chevron_left,chevron_right,close,cloud_off,content_copy,cookie,delete,delete_forever,delete_outline,description,download,edit,error,event_available,event_busy,expand_more,file_download,file_upload,filter_list,grid_view,group,help_outline,history,home,hourglass_top,how_to_reg,info,lock,lock_open,login,logout,magic_button,mail,military_tech,more_horiz,open_in_new,person,priority_high,refresh,save,schedule,schedule_send,search,send,shield,skull,swords,sync,sync_alt,task_alt,toc,touch_app,track_changes,tune,verified,verified_user,visibility,warning&display=block" />
+    <link rel="stylesheet" href="css/style.css?v=13" />
+    <link rel="stylesheet" href="css/signups.css?v=15" />
     <script>try{var _t=localStorage.getItem('alnr-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}if(window.location.protocol!=='file:'&&location.pathname.endsWith('.html')){var _c=location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');history.replaceState(null,'',_c+location.search+location.hash);}</script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
 
 
     <div class="site-wrapper">
@@ -30,15 +32,19 @@
                 <a href="/">
                     <span class="header-site-name">A Late Night Reborn</span>
                 </a>
+        <nav class="ds-header-nav" aria-label="Primary">
+          <a class="ds-header-link" href="/">Guides</a>
+          <a class="ds-header-link" href="/signups">Signups</a>
+        </nav>
                 <a href="https://discord.gg/alnr" target="_blank" rel="noopener" class="header-discord">Discord</a>
 
-                <button class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
-                <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
             </div>
         </header>
 
         <!-- ── Main ── -->
-        <main class="main-content">
+        <main id="main-content" class="main-content">
             <div class="signups-container" id="alnr-dashboard-root">
                 <div class="glass-card alnr-skel-card alnr-skel-dash" aria-busy="true" aria-label="Loading host dashboard">
                     <span class="alnr-skel-line is-title" style="max-width: 240px;"></span>
@@ -76,34 +82,96 @@
 
     </div>
 
-    <script src="js/config.js?v=1" defer></script>
-    <script src="js/theme.js?v=7" defer></script>
-    <script src="js/nav.js?v=14" defer></script>
-    <script src="js/dreamscape.js?v=13"></script>
+    <script src="js/config.js?v=2" defer></script>
+    <script src="js/theme.js?v=8" defer></script>
+    <script src="js/nav.js?v=15" defer></script>
+    <script src="js/dreamscape.js?v=14" defer></script>
+    <script src="js/signup-data.js?v=1" defer></script>
+    <script src="js/signup-utils.js?v=1" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            var apiUrl = (window.ALNR_CONFIG && window.ALNR_CONFIG.API_URL) || 'https://api.alatenightreborn.com';
-            fetch(apiUrl + '/api/mod/lite-dashboard?t=' + Date.now(), {
-                credentials: 'include',
-                cache: 'no-store'
-            })
-                .then(function (r) {
-                    if (!r.ok) {
-                        window.location.replace('signups.html');
-                        return '';
-                    }
-                    return r.text();
+            var root = document.getElementById('alnr-dashboard-root');
+            function showDashState(icon, title, desc, actionsHtml, withRetry) {
+                if (!root) return;
+                var retryHtml = withRetry
+                    ? '<button type="button" class="btn-prefs-secondary" id="btn-dash-retry">Retry</button>'
+                    : '';
+                root.innerHTML =
+                    '<div class="glass-card dash-state-card">' +
+                        '<span class="material-symbols-outlined dash-state-icon" aria-hidden="true">' + icon + '</span>' +
+                        '<h2 class="dash-state-title">' + title + '</h2>' +
+                        '<p class="dash-state-desc">' + desc + '</p>' +
+                        '<div class="dash-state-actions">' + retryHtml + actionsHtml + '</div>' +
+                    '</div>';
+                if (withRetry) {
+                    var retryBtn = document.getElementById('btn-dash-retry');
+                    if (retryBtn) retryBtn.addEventListener('click', loadDashboard);
+                }
+            }
+
+            function loadDashboard() {
+                var apiUrl = (window.ALNR_CONFIG && typeof window.ALNR_CONFIG.getApiUrl === 'function')
+                    ? window.ALNR_CONFIG.getApiUrl(true)
+                    : ((window.ALNR_CONFIG && window.ALNR_CONFIG.API_URL) || 'https://api.alatenightreborn.com');
+                var loginUrl = apiUrl + '/api/auth/login?next=' + encodeURIComponent(window.location.href);
+
+                fetch(apiUrl + '/api/mod/lite-dashboard?t=' + Date.now(), {
+                    credentials: 'include',
+                    cache: 'no-store'
                 })
-                .then(function (code) {
-                    if (code) {
-                        var s = document.createElement('script');
-                        s.textContent = code;
-                        document.body.appendChild(s);
-                    }
-                })
-                .catch(function () {
-                    window.location.replace('signups.html');
-                });
+                    .then(function (r) {
+                        if (r.status === 401) {
+                            showDashState(
+                                'login',
+                                'Sign In Required',
+                                'Please connect your Discord account to access the Host Dashboard.',
+                                '<a href="' + loginUrl + '" class="auth-btn-discord">Connect Discord</a>' +
+                                '<a href="/signups" class="btn-prefs-secondary">Back to Signups</a>',
+                                false
+                            );
+                            return '';
+                        }
+                        if (r.status === 403) {
+                            showDashState(
+                                'lock',
+                                'Host Access Only',
+                                'Your Discord account does not have Host or Party Lead permissions for this dashboard.',
+                                '<a href="/signups" class="btn-prefs-secondary">Back to Signups</a>',
+                                false
+                            );
+                            return '';
+                        }
+                        if (!r.ok) {
+                            showDashState(
+                                'cloud_off',
+                                'Dashboard Unavailable',
+                                'The Host Dashboard could not be loaded right now (HTTP ' + r.status + ').',
+                                '<a href="/signups" class="btn-prefs-secondary">Back to Signups</a>',
+                                true
+                            );
+                            return '';
+                        }
+                        return r.text();
+                    })
+                    .then(function (code) {
+                        if (code) {
+                            var s = document.createElement('script');
+                            s.textContent = code;
+                            document.body.appendChild(s);
+                        }
+                    })
+                    .catch(function () {
+                        showDashState(
+                            'cloud_off',
+                            'Connection Error',
+                            'Could not reach the ALNR API. Check your connection and try again.',
+                            '<a href="/signups" class="btn-prefs-secondary">Back to Signups</a>',
+                            true
+                        );
+                    });
+            }
+
+            loadDashboard();
         });
     </script>
 </body>

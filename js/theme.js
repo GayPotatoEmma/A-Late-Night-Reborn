@@ -206,7 +206,7 @@
     var dropdown = document.createElement('div');
     dropdown.className = 'theme-dropdown-menu';
     dropdown.id = 'theme-dropdown-menu';
-    dropdown.setAttribute('role', 'menu');
+    dropdown.setAttribute('role', 'dialog');
     dropdown.setAttribute('aria-label', 'Theme options');
 
     dropdown.innerHTML =

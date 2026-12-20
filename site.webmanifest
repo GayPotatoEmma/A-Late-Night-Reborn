@@ -1,0 +1,17 @@
+{
+  "name": "A Late Night Reborn",
+  "short_name": "ALNR",
+  "description": "FFXIV EU Field Operation & Chaotic Raid Community guides and run signups.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#16122c",
+  "theme_color": "#0e0b22",
+  "icons": [
+    {
+      "src": "/assets/alnr%20logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

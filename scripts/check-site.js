@@ -36,6 +36,7 @@ for (const jf of jsFiles) {
 // 2. HTML checks: duplicate IDs, missing alt, missing lazy/dims, missing canonical, broken local assets, version consistency
 const versionMap = new Map();
 const pageIds = new Map();
+const titleMap = new Map();
 
 for (const hf of htmlFiles) {
   const rel = path.relative(root, hf).replace(/\\/g, '/');
@@ -50,9 +51,17 @@ for (const hf of htmlFiles) {
   }
   pageIds.set(rel.replace(/\.html$/, ''), ids);
 
-  // Canonical check (except dashboard.html)
-  if (rel !== 'dashboard.html' && !/rel=["']canonical["']/i.test(src)) {
+  // Canonical check (except dashboard.html and 404.html)
+  if (rel !== 'dashboard.html' && rel !== '404.html' && !/rel=["']canonical["']/i.test(src)) {
     warnings.push(`[SEO] ${rel}: missing canonical link`);
+  }
+
+  // Track unique <title> tags
+  const titleMatch = src.match(/<title>([^<]+)<\/title>/i);
+  if (titleMatch) {
+    const titleVal = titleMatch[1].trim();
+    if (!titleMap.has(titleVal)) titleMap.set(titleVal, []);
+    titleMap.get(titleVal).push(rel);
   }
 
   // Check local href/src (allowing extensionless GitHub Pages clean URLs)
@@ -98,11 +107,48 @@ for (const hf of htmlFiles) {
 
 for (const [asset, vers] of versionMap) {
   if (vers.size > 1) {
-    warnings.push(`[VERSION-MISMATCH] ${asset}: found versions ${[...vers].join(', ')}`);
+    errors.push(`[VERSION-MISMATCH] ${asset}: found versions ${[...vers].join(', ')}`);
   }
 }
 
-// 3. Verify all anchors in js/nav.js
+for (const [titleVal, pages] of titleMap) {
+  if (pages.length > 1) {
+    warnings.push(`[DUP-TITLE] "${titleVal}" used by: ${pages.join(', ')}`);
+  }
+}
+
+// 3. CSS hygiene checks (balanced braces, no legacy data-ui prefix, no undefined CSS vars)
+const cssFiles = files.filter(f => f.endsWith('.css'));
+const definedCssVars = new Set();
+const cssSources = [];
+for (const cf of cssFiles) {
+  const rel = path.relative(root, cf).replace(/\\/g, '/');
+  const src = fs.readFileSync(cf, 'utf8');
+  cssSources.push({ rel, src });
+  const opens = (src.match(/\{/g) || []).length;
+  const closes = (src.match(/\}/g) || []).length;
+  if (opens !== closes) {
+    errors.push(`[CSS-BRACES] ${rel}: {=${opens} vs }=${closes}`);
+  }
+  if (/data-ui\s*=\s*["']refresh["']/.test(src)) {
+    errors.push(`[CSS-LEGACY] ${rel}: contains legacy data-ui="refresh" selector`);
+  }
+  for (const m of src.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)) {
+    definedCssVars.add(m[1]);
+  }
+}
+for (const { rel, src } of cssSources) {
+  const stripped = src.replace(/\/\*[\s\S]*?\*\//g, '');
+  const missing = new Set();
+  for (const m of stripped.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*\)/g)) {
+    if (!definedCssVars.has(m[1])) missing.add(m[1]);
+  }
+  if (missing.size > 0) {
+    errors.push(`[CSS-VAR] ${rel}: undefined vars without fallback: ${[...missing].join(', ')}`);
+  }
+}
+
+// 4. Verify all anchors in js/nav.js
 const navSrc = fs.readFileSync(path.join(root, 'js/nav.js'), 'utf8');
 for (const m of navSrc.matchAll(/href="\/([^"#]+)#([^"]+)"/g)) {
   const ids = pageIds.get(m[1]);

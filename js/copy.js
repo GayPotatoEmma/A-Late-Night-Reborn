@@ -168,14 +168,18 @@
   }
 
   function showCopied(btn, ok) {
+    if (btn._copyTimer) {
+      clearTimeout(btn._copyTimer);
+    }
     btn.textContent = ok ? 'Copied!' : 'Copy failed';
     btn.classList.toggle('copied', ok);
     if (typeof window.alnrToast === 'function') {
       window.alnrToast(ok ? 'Macro copied to clipboard' : 'Could not copy macro', ok ? 'success' : 'error');
     }
-    setTimeout(function () {
+    btn._copyTimer = setTimeout(function () {
       btn.textContent = 'Copy';
       btn.classList.remove('copied');
+      btn._copyTimer = null;
     }, 2000);
   }
 

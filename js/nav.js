@@ -7,9 +7,9 @@
       <button class="nav-panel-close" id="nav-close" aria-label="Close navigation">&times;</button>\
     </div>\
     <div class="nav-panel-body">\
-      <a href="/" class="nav-home-link"><span>⌂ Home</span></a>\
-      <a href="/signups" class="nav-home-link" style="margin-top: 4px;"><span class="material-symbols-outlined" style="font-size: 1.15rem; vertical-align: middle; margin-right: 6px; color: var(--accent-rose);">how_to_reg</span><span>Run Signups</span></a>\
-      <a href="/profile" class="nav-home-link" style="margin-top: 4px;"><span class="material-symbols-outlined" style="font-size: 1.15rem; vertical-align: middle; margin-right: 6px; color: var(--accent-purple);">person</span><span>My Profile</span></a>\
+      <a href="/" class="nav-home-link"><span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1.15rem; vertical-align: middle; margin-right: 6px; color: var(--ds-moon);">home</span><span>Home</span></a>\
+      <a href="/signups" class="nav-home-link" style="margin-top: 4px;"><span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1.15rem; vertical-align: middle; margin-right: 6px; color: var(--accent-rose);">how_to_reg</span><span>Run Signups</span></a>\
+      <a href="/profile" class="nav-home-link" style="margin-top: 4px;"><span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1.15rem; vertical-align: middle; margin-right: 6px; color: var(--accent-purple);">person</span><span>My Profile</span></a>\
       <div class="nav-divider"></div>\
       <div class="nav-raid-group" id="nav-raid-ftb">\
         <div class="nav-raid-header nav-raid-toggle"><span>Forked Tower: Blood</span><span class="nav-raid-chevron">&#9656;</span></div>\
@@ -391,12 +391,6 @@
     </div>\
   </nav>';
 
-  // Address bar cleaner: strip .html extension if directly visited
-  if (window.location.protocol !== 'file:' && window.location.pathname.endsWith('.html')) {
-    var cleanPath = window.location.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-    window.history.replaceState(null, '', cleanPath + window.location.search + window.location.hash);
-  }
-
   var isFile = window.location.protocol === 'file:';
   var inFTB = window.location.pathname.indexOf('/ftb/') !== -1;
   var inFTM = window.location.pathname.indexOf('/ftm/') !== -1;
@@ -457,7 +451,26 @@
   overlay.addEventListener('click', function () { closeNav(true); });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && panel.classList.contains('open')) closeNav(true);
+    if (panel.classList.contains('open')) {
+      if (e.key === 'Escape') {
+        closeNav(true);
+        return;
+      }
+      if (e.key === 'Tab') {
+        var focusables = Array.prototype.slice.call(panel.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]'));
+        if (focusables.length) {
+          var first = focusables[0];
+          var last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    }
   });
 
   document.querySelectorAll('.nav-sub-link, .nav-page-link, .nav-home-link').forEach(function (link) {
@@ -550,7 +563,7 @@
     tocCard.className = 'guide-sidebar-card guide-toc-card';
     var tocHeading = document.createElement('div');
     tocHeading.className = 'guide-sidebar-heading';
-    tocHeading.innerHTML = '<span class="material-symbols-outlined">toc</span><span>On This Page</span>';
+    tocHeading.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">toc</span><span>On This Page</span>';
     tocCard.appendChild(tocHeading);
 
     var tocList = document.createElement('nav');
@@ -649,7 +662,7 @@
     if (!headerInner || document.getElementById('header-profile-wrap')) return;
 
     var cfg = window.ALNR_CONFIG || {};
-    var API_URL = cfg.API_URL || 'https://api.alatenightreborn.com';
+    var API_URL = (typeof cfg.getApiUrl === 'function') ? cfg.getApiUrl(true) : (cfg.API_URL || 'https://api.alatenightreborn.com');
     var DISCORD_CLIENT_ID = cfg.DISCORD_CLIENT_ID || '1526282207185080411';
 
     var state = {
@@ -729,7 +742,7 @@
     var popover = document.createElement('div');
     popover.className = 'header-popover';
     popover.id = 'header-profile-popover';
-    popover.setAttribute('role', 'menu');
+    popover.setAttribute('role', 'dialog');
 
     wrap.appendChild(avatarBtn);
     wrap.appendChild(popover);
@@ -905,7 +918,7 @@
     if (!headerInner || document.getElementById('header-live-wrap')) return;
 
     var cfg = window.ALNR_CONFIG || {};
-    var API_URL = cfg.API_URL || 'https://api.alatenightreborn.com';
+    var API_URL = (typeof cfg.getApiUrl === 'function') ? cfg.getApiUrl(true) : (cfg.API_URL || 'https://api.alatenightreborn.com');
 
     var liveState = {
       active: false,
@@ -1139,13 +1152,225 @@
     }
   })();
 
-  // ── Auto-load optional Refresh [Beta] engine if not already included in HTML ─
-  (function loadDreamscapeEngine() {
-    if (window.__alnrDreamscapeEngine || document.getElementById('alnr-dreamscape-script') || document.querySelector('script[src*="dreamscape.js"]')) return;
-    var isSub = /\/(ftb|ftm|chaotic|ba)\//i.test(window.location.pathname || '');
-    var sc = document.createElement('script');
-    sc.id = 'alnr-dreamscape-script';
-    sc.src = (isSub ? '../' : '') + 'js/dreamscape.js';
-    document.body.appendChild(sc);
+  // ── Site-Wide Quick Search (Ctrl+K / '/') & Guide Prev/Next Shortcuts ───────
+  (function initQuickSearchAndShortcuts() {
+    var searchEntries = [
+      { title: 'Home / Raid Guides', sub: 'Overview of all raids', href: '/', tag: 'Site', tagCls: '' },
+      { title: 'Run Signups', sub: 'Sign up for upcoming community runs', href: '/signups', tag: 'Site', tagCls: '' },
+      { title: 'My Profile', sub: 'Active signups, run stats, verification & preferences', href: '/profile', tag: 'Site', tagCls: '' },
+      { title: 'Contact & Tickets', sub: 'Reach staff or open a Discord ticket', href: '/contact', tag: 'Site', tagCls: '' }
+    ];
+
+    var raidTagMap = {
+      'nav-raid-ftb': { tag: 'FT:B', cls: 'ftb' },
+      'nav-raid-ftm': { tag: 'FT:M', cls: 'ftm' },
+      'nav-raid-cod': { tag: 'Chaotic', cls: 'chaotic' },
+      'nav-raid-ba':  { tag: 'BA', cls: 'ba' }
+    };
+
+    var navRoot = document.getElementById('nav-panel');
+    if (navRoot) {
+      navRoot.querySelectorAll('.nav-raid-group').forEach(function (grp) {
+        var meta = raidTagMap[grp.id] || { tag: 'Guide', cls: '' };
+        var raidNameEl = grp.querySelector('.nav-raid-header > span');
+        var raidName = raidNameEl ? raidNameEl.textContent.trim() : meta.tag;
+
+        grp.querySelectorAll('.nav-section').forEach(function (sec) {
+          var pageLink = sec.querySelector('.nav-page-link');
+          if (!pageLink) return;
+          var pageTitle = pageLink.textContent.trim();
+          var pageHref = pageLink.getAttribute('href') || '';
+          searchEntries.push({
+            title: pageTitle,
+            sub: raidName,
+            href: pageHref,
+            tag: meta.tag,
+            tagCls: meta.cls
+          });
+          sec.querySelectorAll('.nav-sub-link').forEach(function (subLink) {
+            var subTitle = subLink.textContent.trim();
+            var subHref = subLink.getAttribute('href') || '';
+            if (!subTitle || subTitle.toLowerCase() === 'overview') return;
+            searchEntries.push({
+              title: subTitle,
+              sub: raidName + ' · ' + pageTitle,
+              href: subHref,
+              tag: meta.tag,
+              tagCls: meta.cls
+            });
+          });
+        });
+      });
+    }
+
+    // Add compact circular Search icon button into header (next to theme/profile controls)
+    var headerInner = document.querySelector('.site-header .header-inner');
+    var searchBtn = null;
+    if (headerInner && !document.getElementById('header-search-btn')) {
+      searchBtn = document.createElement('button');
+      searchBtn.type = 'button';
+      searchBtn.id = 'header-search-btn';
+      searchBtn.className = 'header-search-btn';
+      searchBtn.title = 'Search guides (Ctrl+K)';
+      searchBtn.setAttribute('aria-label', 'Search guides (Ctrl+K)');
+      searchBtn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">search</span>';
+      var anchor = headerInner.querySelector('.theme-menu-wrapper') || document.getElementById('theme-toggle') || document.getElementById('nav-toggle');
+      if (anchor && anchor.parentNode === headerInner) {
+        headerInner.insertBefore(searchBtn, anchor);
+      } else {
+        headerInner.appendChild(searchBtn);
+      }
+    }
+
+    // Create Quick Search modal
+    var backdrop = document.createElement('div');
+    backdrop.id = 'quick-search-backdrop';
+    backdrop.className = 'quick-search-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', 'Quick search guides and mechanics');
+    backdrop.hidden = true;
+    backdrop.innerHTML =
+      '<div class="quick-search-dialog">' +
+        '<div class="quick-search-input-row">' +
+          '<span class="material-symbols-outlined" aria-hidden="true">search</span>' +
+          '<input type="search" id="quick-search-input" class="quick-search-input" placeholder="Jump to a boss, mechanic, or page..." autocomplete="off" />' +
+          '<button type="button" class="quick-search-esc" id="quick-search-esc">ESC</button>' +
+        '</div>' +
+        '<div class="quick-search-results" id="quick-search-results" role="listbox"></div>' +
+      '</div>';
+    document.body.appendChild(backdrop);
+
+    var inputEl = document.getElementById('quick-search-input');
+    var resultsEl = document.getElementById('quick-search-results');
+    var escBtn = document.getElementById('quick-search-esc');
+    var activeIdx = 0;
+    var currentMatches = [];
+    var prevFocus = null;
+
+    function renderResults(query) {
+      var q = String(query || '').trim().toLowerCase();
+      var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+      if (!tokens.length) {
+        currentMatches = [];
+        activeIdx = 0;
+        resultsEl.innerHTML = '';
+        resultsEl.hidden = true;
+        return;
+      }
+      resultsEl.hidden = false;
+      currentMatches = searchEntries.filter(function (item) {
+        var hay = (item.title + ' ' + item.sub + ' ' + item.tag).toLowerCase();
+        return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+      }).slice(0, 18);
+      activeIdx = 0;
+
+      if (!currentMatches.length) {
+        resultsEl.innerHTML = '<div class="quick-search-empty">No matching guides or mechanics found.</div>';
+        return;
+      }
+
+      resultsEl.innerHTML = currentMatches.map(function (item, idx) {
+        var esc = function (v) { return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+        return (
+          '<a href="' + esc(item.href) + '" class="quick-search-item' + (idx === 0 ? ' is-active' : '') + '" data-qs-idx="' + idx + '" role="option">' +
+            '<div style="min-width:0;">' +
+              '<div class="quick-search-item-title">' + esc(item.title) + '</div>' +
+              '<div class="quick-search-item-sub">' + esc(item.sub) + '</div>' +
+            '</div>' +
+            '<span class="quick-search-tag ' + esc(item.tagCls) + '">' + esc(item.tag) + '</span>' +
+          '</a>'
+        );
+      }).join('');
+    }
+
+    function updateActiveItem() {
+      var links = resultsEl.querySelectorAll('.quick-search-item');
+      links.forEach(function (el, i) {
+        var isOn = i === activeIdx;
+        el.classList.toggle('is-active', isOn);
+        if (isOn) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function openSearch() {
+      prevFocus = document.activeElement;
+      backdrop.hidden = false;
+      document.body.style.overflow = 'hidden';
+      inputEl.value = '';
+      renderResults('');
+      setTimeout(function () { inputEl.focus(); }, 10);
+    }
+
+    function closeSearch() {
+      if (backdrop.hidden) return;
+      backdrop.hidden = true;
+      document.body.style.overflow = '';
+      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+      prevFocus = null;
+    }
+
+    if (searchBtn) searchBtn.addEventListener('click', openSearch);
+    if (escBtn) escBtn.addEventListener('click', closeSearch);
+    backdrop.addEventListener('click', function (ev) {
+      if (ev.target === backdrop) closeSearch();
+    });
+    inputEl.addEventListener('input', function () {
+      renderResults(inputEl.value);
+    });
+    inputEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (currentMatches.length) {
+          activeIdx = (activeIdx + 1) % currentMatches.length;
+          updateActiveItem();
+        }
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (currentMatches.length) {
+          activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+          updateActiveItem();
+        }
+      } else if (ev.key === 'Enter') {
+        var chosen = currentMatches[activeIdx];
+        if (chosen && chosen.href) {
+          ev.preventDefault();
+          closeSearch();
+          window.location.href = chosen.href;
+        }
+      } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeSearch();
+      }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+        ev.preventDefault();
+        if (backdrop.hidden) openSearch();
+        else closeSearch();
+        return;
+      }
+      var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+      var isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable);
+      if (isTyping || !backdrop.hidden) return;
+
+      if (ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        ev.preventDefault();
+        openSearch();
+        return;
+      }
+
+      // Guide Prev / Next keyboard shortcuts when no modal/lightbox is open
+      var lb = document.getElementById('lightbox');
+      if (lb && lb.classList.contains('active')) return;
+      if (ev.key === 'ArrowLeft' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        var prevLink = document.querySelector('.section-nav a.nav-prev');
+        if (prevLink && prevLink.href) window.location.href = prevLink.href;
+      } else if (ev.key === 'ArrowRight' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        var nextLink = document.querySelector('.section-nav a.nav-next');
+        if (nextLink && nextLink.href) window.location.href = nextLink.href;
+      }
+    });
   })();
 })();

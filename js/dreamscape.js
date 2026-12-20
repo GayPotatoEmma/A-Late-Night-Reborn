@@ -23,10 +23,6 @@
   var lastProfileUser = null;
   var lastProfileMeta = null;
 
-  function isRefreshActive() {
-    return document.documentElement.getAttribute('data-ui') === 'refresh';
-  }
-
   function isLiteOrReduced() {
     var t = document.documentElement.getAttribute('data-theme') || '';
     if (t.indexOf('lite') !== -1) return true;
@@ -65,17 +61,12 @@
       nav.appendChild(a);
     });
 
-    var insertAnchor = headerInner.querySelector('.header-live-wrap') || discordBtn;
+    var insertAnchor = headerInner.querySelector('#header-search-btn') || headerInner.querySelector('.header-live-wrap') || discordBtn;
     if (insertAnchor) {
       headerInner.insertBefore(nav, insertAnchor);
     } else {
       headerInner.appendChild(nav);
     }
-  }
-
-  function removeDesktopNav() {
-    var nav = document.querySelector('.site-header .ds-header-nav');
-    if (nav && nav.parentNode) nav.parentNode.removeChild(nav);
   }
 
   /* ── 2. Scroll State & Subtle GPU Sky Parallax ───────────────────────────── */
@@ -118,25 +109,6 @@
     window.addEventListener('resize', resizeHandler, { passive: true });
     setTimeout(scrollHandler, 120);
     scrollHandler();
-  }
-
-  function stopScrollAndParallax() {
-    if (scrollHandler) {
-      window.removeEventListener('scroll', scrollHandler);
-      scrollHandler = null;
-    }
-    if (hashHandler) {
-      window.removeEventListener('hashchange', hashHandler);
-      hashHandler = null;
-    }
-    if (resizeHandler) {
-      window.removeEventListener('resize', resizeHandler);
-      resizeHandler = null;
-    }
-    document.body.classList.remove('ds-scrolled', 'ds-past-sky');
-    if (window.alnrTheme && typeof window.alnrTheme.syncThemeColor === 'function') {
-      window.alnrTheme.syncThemeColor(false);
-    }
   }
 
   /* ── 3. Illustrated Twilight Sky SVGs ────────────────────────────────────── */
@@ -439,7 +411,7 @@
           (lockedRaids.length ? '<div class="ds-raid-dropdown-sep" role="separator"></div>' : '') +
           lockedRaids.map(function (r) {
             return (
-              '<div class="ds-raid-dropdown-option is-locked" aria-disabled="true" data-raid="' + escapeHeroText(r.id) + '">' +
+              '<div class="ds-raid-dropdown-option is-locked" role="option" aria-selected="false" aria-disabled="true" data-raid="' + escapeHeroText(r.id) + '">' +
                 '<span class="ds-raid-dropdown-opt-left">' +
                   '<span class="ds-raid-dot ' + escapeHeroText(r.id) + '" aria-hidden="true"></span>' +
                   '<span>' + escapeHeroText(r.title) + '</span>' +
@@ -575,9 +547,27 @@
     }
 
     function onDocKeydown(e) {
-      if (e.key === 'Escape' && dropdown.classList.contains('is-open')) {
+      if (!dropdown.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
         e.stopPropagation();
         closeDropdown(true);
+        return;
+      }
+      var opts = Array.prototype.slice.call(dropdown.querySelectorAll('.ds-raid-dropdown-option:not(.is-locked)'));
+      if (!opts.length) return;
+      var curIdx = opts.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        opts[(curIdx + 1) % opts.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        opts[(curIdx - 1 + opts.length) % opts.length].focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        opts[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        opts[opts.length - 1].focus();
       }
     }
 
@@ -623,15 +613,6 @@
     }
   }
 
-  function unmountHomeMotion() {
-    if (homeTabObserver) { homeTabObserver.disconnect(); homeTabObserver = null; }
-    if (motionResizeHandler) { window.removeEventListener('resize', motionResizeHandler); motionResizeHandler = null; }
-    if (homeRaidCleanup) { homeRaidCleanup(); homeRaidCleanup = null; }
-    document.querySelectorAll('.section-card.ds-card-enter').forEach(function (c) {
-      c.classList.remove('ds-card-enter');
-      c.style.removeProperty('--ds-i');
-    });
-  }
 
   function mountGuideMotion() {
     var tocList = document.querySelector('.ds-guide-body-wrap .guide-toc-list');
@@ -670,16 +651,6 @@
     requestAnimationFrame(function () { positionToc(true); });
   }
 
-  function unmountGuideMotion() {
-    if (guideTocObserver) { guideTocObserver.disconnect(); guideTocObserver = null; }
-    if (motionResizeHandler) { window.removeEventListener('resize', motionResizeHandler); motionResizeHandler = null; }
-    var tocList = document.querySelector('.guide-toc-list.ds-has-indicator');
-    if (tocList) {
-      tocList.classList.remove('ds-has-indicator');
-      var ind = tocList.querySelector('.ds-toc-indicator');
-      if (ind) ind.remove();
-    }
-  }
 
   function mountProfileMotion() {
     var navCard = document.getElementById('profile-top-tabs');
@@ -752,12 +723,6 @@
     };
   }
 
-  function unmountProfileMotion() {
-    if (profileNavCleanup) {
-      profileNavCleanup();
-      profileNavCleanup = null;
-    }
-  }
 
   /* ── 5. Page Mount & Clean Unmount ───────────────────────────────────────── */
   function mountHome() {
@@ -799,27 +764,20 @@
     return true;
   }
 
-  function unmountHome() {
-    unmountHomeMotion();
-    var main = document.querySelector('main.main-content');
-    var skyWrap = main ? main.querySelector(':scope > .ds-home-sky') : null;
-    var land = main ? main.querySelector(':scope > .ds-cloud-land') : null;
-    if (skyWrap) {
-      var hero = skyWrap.querySelector(':scope > section.hero');
-      if (hero) main.insertBefore(hero, skyWrap);
-      skyWrap.remove();
-    }
-    if (land) {
-      var ws = land.querySelector(':scope > .home-workspace-grid');
-      if (ws) main.insertBefore(ws, land);
-      land.remove();
-    }
-    document.body.classList.remove('ds-page-home');
-  }
-
   function mountGuide() {
     var main = document.querySelector('main.main-content');
-    var pageHeader = main ? main.querySelector(':scope > .page-header') : null;
+    if (!main) return false;
+
+    var existingSky = main.querySelector(':scope > .ds-guide-sky');
+    var existingBody = main.querySelector(':scope > .ds-guide-body-wrap');
+    if (existingSky && existingBody) {
+      document.body.classList.add('ds-page-guide');
+      mountedKind = 'guide';
+      mountGuideMotion();
+      return true;
+    }
+
+    var pageHeader = main.querySelector(':scope > .page-header');
     if (!pageHeader) return false;
 
     document.body.classList.add('ds-page-guide');
@@ -851,29 +809,6 @@
     mountedKind = 'guide';
     mountGuideMotion();
     return true;
-  }
-
-  function unmountGuide() {
-    unmountGuideMotion();
-    var main = document.querySelector('main.main-content');
-    var sky = main ? main.querySelector(':scope > .ds-guide-sky') : null;
-    var bodyWrap = main ? main.querySelector(':scope > .ds-guide-body-wrap') : null;
-    if (sky) {
-      var inner = sky.querySelector('.ds-guide-sky-inner');
-      if (inner) {
-        Array.from(inner.children).forEach(function (ch) {
-          main.insertBefore(ch, sky);
-        });
-      }
-      sky.remove();
-    }
-    if (bodyWrap) {
-      Array.from(bodyWrap.children).forEach(function (ch) {
-        main.insertBefore(ch, bodyWrap);
-      });
-      bodyWrap.remove();
-    }
-    document.body.classList.remove('ds-page-guide');
   }
 
   function mountSignupsOrProfile(kind) {
@@ -939,42 +874,18 @@
     return true;
   }
 
-  function unmountSignupsOrProfile(kind) {
-    var isProfile = kind === 'profile';
-    if (isProfile) unmountProfileMotion();
-    var container = document.querySelector('.signups-container');
-    if (container) {
-      var sky = container.querySelector(isProfile ? ':scope > .ds-profile-sky' : ':scope > .ds-signups-sky');
-      var bodyWrap = container.querySelector(isProfile ? ':scope > .ds-profile-body-wrap' : ':scope > .ds-signups-body-wrap');
-      if (sky) {
-        var topBar = sky.querySelector('.signups-top-bar');
-        if (topBar) {
-          if (isProfile) {
-            var tEl = topBar.querySelector('.signups-title');
-            if (tEl) tEl.textContent = 'My Profile';
-          }
-          container.insertBefore(topBar, sky);
-        }
-        sky.remove();
-      }
-      if (bodyWrap) {
-        var inner = bodyWrap.firstElementChild;
-        if (inner) {
-          Array.from(inner.children).forEach(function (ch) {
-            container.insertBefore(ch, bodyWrap);
-          });
-        }
-        bodyWrap.remove();
-      }
-    }
-    document.body.classList.remove('ds-page-profile', 'ds-page-signups');
-  }
-
   function mountSecondary() {
     var container = document.querySelector('.signups-container');
     var main = document.querySelector('main.main-content');
     var host = container || main;
     if (!host) return false;
+
+    if (host.querySelector(':scope > .ds-secondary-sky') && host.querySelector(':scope > .ds-secondary-body-wrap')) {
+      document.body.classList.add('ds-page-secondary');
+      mountedKind = 'secondary';
+      return true;
+    }
+
     var hero = host.querySelector(':scope > .signups-hero, :scope > .signups-top-bar, :scope > .page-header, :scope > .contact-hero');
     if (!hero) return false;
 
@@ -1008,33 +919,6 @@
     return true;
   }
 
-  function unmountSecondary() {
-    var sky = document.querySelector('.ds-secondary-sky');
-    var bodyWrap = document.querySelector('.ds-secondary-body-wrap');
-    var host = (sky && sky.parentNode) || (bodyWrap && bodyWrap.parentNode);
-    if (host) {
-      if (sky) {
-        var inner = sky.querySelector('.ds-secondary-sky-inner');
-        if (inner) {
-          Array.from(inner.children).forEach(function (ch) {
-            host.insertBefore(ch, sky);
-          });
-        }
-        sky.remove();
-      }
-      if (bodyWrap) {
-        var bInner = bodyWrap.querySelector('.ds-secondary-body-inner');
-        if (bInner) {
-          Array.from(bInner.children).forEach(function (ch) {
-            host.insertBefore(ch, bodyWrap);
-          });
-        }
-        bodyWrap.remove();
-      }
-    }
-    document.body.classList.remove('ds-page-secondary');
-  }
-
   function mountDashboard() {
     var main = document.querySelector('main.main-content');
     var root = document.getElementById('alnr-dashboard-root');
@@ -1053,8 +937,8 @@
     skyInner.className = 'ds-dashboard-sky-inner';
     skyInner.innerHTML =
       '<div class="signups-hero">' +
-        '<h1 class="signups-title">Host Dashboard</h1>' +
-        '<p class="signups-desc">Manage active runs and signed-up players.</p>' +
+        '<h1 class="signups-title" id="ds-dashboard-hero-title">Host Dashboard</h1>' +
+        '<p class="signups-desc" id="ds-dashboard-hero-desc">Manage active runs and signed-up players.</p>' +
       '</div>';
     sky.appendChild(skyInner);
 
@@ -1070,19 +954,6 @@
 
     mountedKind = 'dashboard';
     return true;
-  }
-
-  function unmountDashboard() {
-    var main = document.querySelector('main.main-content');
-    var sky = main ? main.querySelector(':scope > .ds-dashboard-sky') : null;
-    var bodyWrap = main ? main.querySelector(':scope > .ds-dashboard-body-wrap') : null;
-    if (sky) sky.remove();
-    if (bodyWrap) {
-      var root = document.getElementById('alnr-dashboard-root');
-      if (root && main) main.insertBefore(root, bodyWrap);
-      bodyWrap.remove();
-    }
-    document.body.classList.remove('ds-page-dashboard');
   }
 
   function mount() {

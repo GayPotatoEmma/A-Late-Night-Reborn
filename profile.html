@@ -7,6 +7,8 @@
         <meta name="robots" content="noindex, follow" />
 <title>My Profile | A Late Night Reborn</title>
     <link rel="icon" href="assets/alnr%20logo.png" type="image/png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/alnr%20logo.png" />
         <link rel="canonical" href="https://alatenightreborn.com/profile" />
 <meta name="description" content="View your active A Late Night Reborn run signups, personal run stats, and saved signup preferences." />
     <meta property="og:title" content="My Profile" />
@@ -23,14 +25,14 @@
     <meta property="og:site_name" content="A Late Night Reborn" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
-    <link rel="stylesheet" href="css/style.css?v=12" />
-    <link rel="stylesheet" href="css/dreamscape.css?v=14" />
-    <link rel="stylesheet" href="css/signups.css?v=11" />
-    <link rel="stylesheet" href="css/dreamscape-signups.css?v=12" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,arrow_downward,arrow_forward,assignment,assignment_ind,auto_awesome,auto_fix_high,badge,bar_chart,bookmark_add,bookmark_added,bookmark_check,calendar_add_on,calendar_month,cancel,chat,check,check_circle,chevron_left,chevron_right,close,cloud_off,content_copy,cookie,delete,delete_forever,delete_outline,description,download,edit,error,event_available,event_busy,expand_more,file_download,file_upload,filter_list,grid_view,group,help_outline,history,home,hourglass_top,how_to_reg,info,lock,lock_open,login,logout,magic_button,mail,military_tech,more_horiz,open_in_new,person,priority_high,refresh,save,schedule,schedule_send,search,send,shield,skull,swords,sync,sync_alt,task_alt,toc,touch_app,track_changes,tune,verified,verified_user,visibility,warning&display=block" />
+    <link rel="stylesheet" href="css/style.css?v=13" />
+    <link rel="stylesheet" href="css/signups.css?v=15" />
     <script>try{var _t=localStorage.getItem('alnr-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}if(window.location.protocol!=='file:'&&location.pathname.endsWith('.html')){var _c=location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');history.replaceState(null,'',_c+location.search+location.hash);}</script>
 </head>
 <body data-page="profile">
+  <a href="#main-content" class="skip-link">Skip to content</a>
 
 
     <div class="site-wrapper">
@@ -44,21 +46,34 @@
                 <a href="/">
                     <span class="header-site-name">A Late Night Reborn</span>
                 </a>
+        <nav class="ds-header-nav" aria-label="Primary">
+          <a class="ds-header-link" href="/">Guides</a>
+          <a class="ds-header-link" href="/signups">Signups</a>
+        </nav>
                 <a href="https://discord.gg/alnr" target="_blank" rel="noopener" class="header-discord">Discord</a>
 
-                <button class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
-                <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
             </div>
         </header>
 
         <!-- ── Main ── -->
-        <main class="main-content">
+        <main id="main-content" class="main-content">
             <div class="signups-container">
 
                 <!-- ── Top Header Bar ── -->
                 <div class="signups-top-bar">
                     <div class="signups-hero">
                         <h1 class="signups-title">My Profile</h1>
+                    </div>
+                </div>
+
+                <!-- ── Initial Boot Loading Card ── -->
+                <div class="glass-card" id="profile-boot-loading" aria-busy="true" aria-label="Checking login session">
+                    <div class="alnr-skel-card alnr-skel-run" style="margin: 0;">
+                        <span class="alnr-skel-line is-pill"></span>
+                        <span class="alnr-skel-line is-title"></span>
+                        <span class="alnr-skel-line is-med"></span>
                     </div>
                 </div>
 
@@ -74,7 +89,7 @@
                         </div>
                         <button type="button" class="auth-btn-discord" id="btn-profile-discord-login">
                             <span>Connect Discord</span>
-                            <span class="material-symbols-outlined" style="font-size: 1.2rem;">login</span>
+                            <span class="material-symbols-outlined" style="font-size: 1.2rem;" aria-hidden="true">login</span>
                         </button>
                     </div>
                 </div>
@@ -86,39 +101,39 @@
                     <aside class="profile-sidebar" aria-label="Profile Sections">
                         <div class="glass-card profile-nav-card" id="profile-top-tabs" role="tablist">
                             <div class="profile-nav-heading">
-                                <span class="material-symbols-outlined">person</span>
+                                <span class="material-symbols-outlined" aria-hidden="true">person</span>
                                 <span>Profile Sections</span>
                             </div>
                             <button type="button" class="profile-nav-btn active" data-profile-tab="signups" role="tab" aria-selected="true">
                                 <span class="profile-nav-btn-left">
-                                    <span class="material-symbols-outlined">bookmark_check</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">bookmark_check</span>
                                     <span>Active Signups</span>
                                 </span>
                                 <span class="profile-tab-count" id="profile-tab-signups-count" style="display: none;">0</span>
                             </button>
                             <button type="button" class="profile-nav-btn" data-profile-tab="stats" role="tab" aria-selected="false">
                                 <span class="profile-nav-btn-left">
-                                    <span class="material-symbols-outlined">bar_chart</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
                                     <span>Run Stats</span>
                                 </span>
                             </button>
                             <button type="button" class="profile-nav-btn" data-profile-tab="prefs" role="tab" aria-selected="false">
                                 <span class="profile-nav-btn-left">
-                                    <span class="material-symbols-outlined">tune</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">tune</span>
                                     <span>Saved Preferences</span>
                                 </span>
                                 <span class="profile-tab-outdated-dot" id="profile-tab-prefs-outdated" style="display: none;" title="Saved preferences need updating">!</span>
                             </button>
                             <button type="button" class="profile-nav-btn" data-profile-tab="verify" role="tab" aria-selected="false">
                                 <span class="profile-nav-btn-left">
-                                    <span class="material-symbols-outlined">verified_user</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
                                     <span>Character Verification</span>
                                 </span>
                                 <span class="profile-tab-outdated-dot" id="profile-tab-verify-dot" style="display: none;" title="Character not verified">!</span>
                             </button>
                             <div class="profile-nav-footer">
                                 <button type="button" class="profile-signout-all-btn" id="btn-profile-signout-all">
-                                    <span class="material-symbols-outlined">logout</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
                                     <span>Sign Out All Devices</span>
                                 </button>
                             </div>
@@ -132,7 +147,7 @@
                         <div class="profile-tab-panel" id="profile-panel-signups">
                             <div class="glass-card">
                                 <div class="card-heading">
-                                    <span class="material-symbols-outlined">bookmark_check</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">bookmark_check</span>
                                     <span>Active Signups</span>
                                 </div>
                                 <div class="my-signups-list profile-signups-grid" id="my-signups-list" aria-busy="true" aria-label="Loading active signups">
@@ -163,7 +178,7 @@
                         <div class="profile-tab-panel" id="profile-panel-prefs" style="display: none;">
                             <div class="glass-card">
                                 <div class="card-heading">
-                                    <span class="material-symbols-outlined">tune</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">tune</span>
                                     <span>Saved Signup Preferences</span>
                                 </div>
 
@@ -200,11 +215,11 @@
                                 <!-- Save / Clear Current Tab Actions -->
                                 <div class="prefs-tab-actions" style="margin-top: 1.25rem;">
                                     <button type="button" class="modal-btn-dismiss prefs-btn-danger-outline" id="btn-prefs-clear-tab">
-                                        <span class="material-symbols-outlined" style="font-size: 1rem;">delete_outline</span>
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;" aria-hidden="true">delete_outline</span>
                                         <span id="btn-prefs-clear-tab-text">Clear Tab</span>
                                     </button>
                                     <button type="button" class="btn-submit-signup prefs-btn-save-tab" id="btn-prefs-save-tab">
-                                        <span class="material-symbols-outlined" style="font-size: 1.1rem;">save</span>
+                                        <span class="material-symbols-outlined" style="font-size: 1.1rem;" aria-hidden="true">save</span>
                                         <span id="btn-prefs-save-tab-text">Save Preferences</span>
                                     </button>
                                 </div>
@@ -215,37 +230,37 @@
                             <!-- Separate Glass Card: Cross-Device Transfer & Backup -->
                             <div class="glass-card">
                                 <div class="card-heading">
-                                    <span class="material-symbols-outlined">sync_alt</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">sync_alt</span>
                                     <span>Transfer &amp; Backup Preferences (PC &lt;-&gt; Mobile)</span>
                                 </div>
                                 <div class="prefs-transfer-desc" style="margin-bottom: 1rem;">
-                                    Your preferences are stored only in this browser. Copy a share code or export a JSON file to move your settings to another device. See our <a href="privacy.html" style="color: var(--accent-rose); text-decoration: underline;">Privacy Notice</a>.
+                                    Your preferences are stored only in this browser. Copy a share code or export a JSON file to move your settings to another device. See our <a href="/privacy" style="color: var(--accent-rose); text-decoration: underline;">Privacy Notice</a>.
                                 </div>
 
                                 <div class="prefs-share-code-row" style="margin-bottom: 0.9rem;">
                                     <input type="text" id="input-prefs-share-code" class="input-text prefs-share-input" placeholder="Paste an ALNR1:... share code here to import" />
                                     <button type="button" class="btn-prefs-secondary" id="btn-apply-share-code">
-                                        <span class="material-symbols-outlined" style="font-size: 1rem;">download</span>
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;" aria-hidden="true">download</span>
                                         <span>Apply Code</span>
                                     </button>
                                 </div>
 
                                 <div class="prefs-transfer-buttons">
                                     <button type="button" class="btn-prefs-secondary" id="btn-copy-share-code">
-                                        <span class="material-symbols-outlined" style="font-size: 1rem;">content_copy</span>
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;" aria-hidden="true">content_copy</span>
                                         <span>Copy Share Code</span>
                                     </button>
                                     <button type="button" class="btn-prefs-secondary" id="btn-export-prefs-json">
-                                        <span class="material-symbols-outlined" style="font-size: 1rem;">file_download</span>
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;" aria-hidden="true">file_download</span>
                                         <span>Export .json</span>
                                     </button>
                                     <button type="button" class="btn-prefs-secondary" id="btn-import-prefs-json">
-                                        <span class="material-symbols-outlined" style="font-size: 1rem;">file_upload</span>
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;" aria-hidden="true">file_upload</span>
                                         <span>Import .json</span>
                                     </button>
                                     <input type="file" id="input-import-prefs-file" accept=".json,application/json" style="display: none;" />
                                     <button type="button" class="btn-prefs-secondary prefs-btn-danger-text" id="btn-clear-all-prefs">
-                                        <span class="material-symbols-outlined" style="font-size: 1rem;">delete_forever</span>
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;" aria-hidden="true">delete_forever</span>
                                         <span>Clear All Saved Data</span>
                                     </button>
                                 </div>
@@ -288,7 +303,7 @@
         <div class="modal-box" id="application-modal-box">
             <div class="modal-header">
                 <div class="modal-title-wrap">
-                    <span class="material-symbols-outlined modal-header-icon">assignment_ind</span>
+                    <span class="material-symbols-outlined modal-header-icon" aria-hidden="true">assignment_ind</span>
                     <div>
                         <h3 class="modal-title" id="modal-run-title">Application Details</h3>
                         <div class="modal-subtitle" id="modal-run-subtitle"></div>
@@ -299,7 +314,7 @@
             <div class="modal-body" id="modal-details-body"></div>
             <div class="modal-footer">
                 <div class="modal-cancellation-hint">
-                    <span class="material-symbols-outlined" style="font-size: 1.1rem; color: var(--accent-rose);">info</span>
+                    <span class="material-symbols-outlined" style="font-size: 1.1rem; color: var(--accent-rose);" aria-hidden="true">info</span>
                     <span>Need to update or cancel? Make a ticket in our <a href="https://discord.gg/alnr" target="_blank" rel="noopener">Discord</a>.</span>
                 </div>
                 <button type="button" class="modal-btn-dismiss" id="modal-dismiss-btn">Close</button>
@@ -312,7 +327,7 @@
         <div class="modal-box modal-box-warning" id="phantom-exp-warning-box">
             <div class="modal-header">
                 <div class="modal-title-wrap">
-                    <span class="material-symbols-outlined modal-header-icon warning-icon">warning</span>
+                    <span class="material-symbols-outlined modal-header-icon warning-icon" aria-hidden="true">warning</span>
                     <div>
                         <h3 class="modal-title" id="phantom-warning-title">Phantom Job Experience Warning</h3>
                         <div class="modal-subtitle">Please confirm before selecting all</div>
@@ -336,11 +351,12 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/config.js?v=1" defer></script>
-    <script src="js/theme.js?v=7" defer></script>
-    <script src="js/nav.js?v=14" defer></script>
-    <script src="js/dreamscape.js?v=13"></script>
+    <script src="js/config.js?v=2" defer></script>
+    <script src="js/theme.js?v=8" defer></script>
+    <script src="js/nav.js?v=15" defer></script>
+    <script src="js/dreamscape.js?v=14" defer></script>
     <script src="js/signup-data.js?v=1" defer></script>
-    <script src="js/signups.js?v=18" defer></script>
+    <script src="js/signup-utils.js?v=1" defer></script>
+    <script src="js/signups.js?v=21" defer></script>
 </body>
 </html>

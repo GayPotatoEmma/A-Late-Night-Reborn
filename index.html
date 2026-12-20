@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0e0b22" />
     <title>A Late Night Reborn</title>
     <link rel="icon" href="assets/alnr%20logo.png" type="image/png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/alnr%20logo.png" />
         <link rel="canonical" href="https://alatenightreborn.com/" />
 <meta name="description" content="A Late Night Reborn's guides for Field Operation Raids, covering how our community clears each section." />
     <meta property="og:title" content="A Late Night Reborn" />
@@ -22,12 +24,14 @@
     <meta property="og:site_name" content="A Late Night Reborn" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
-    <link rel="stylesheet" href="css/style.css?v=12" />
-    <link rel="stylesheet" href="css/dreamscape.css?v=14" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,arrow_downward,arrow_forward,assignment,assignment_ind,auto_awesome,auto_fix_high,badge,bar_chart,bookmark_add,bookmark_added,bookmark_check,calendar_add_on,calendar_month,cancel,chat,check,check_circle,chevron_left,chevron_right,close,cloud_off,content_copy,cookie,delete,delete_forever,delete_outline,description,download,edit,error,event_available,event_busy,expand_more,file_download,file_upload,filter_list,grid_view,group,help_outline,history,home,hourglass_top,how_to_reg,info,lock,lock_open,login,logout,magic_button,mail,military_tech,more_horiz,open_in_new,person,priority_high,refresh,save,schedule,schedule_send,search,send,shield,skull,swords,sync,sync_alt,task_alt,toc,touch_app,track_changes,tune,verified,verified_user,visibility,warning&display=block" />
+    <link rel="stylesheet" href="css/style.css?v=13" />
     <script>try{var _t=localStorage.getItem('alnr-theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}if(window.location.protocol!=='file:'&&location.pathname.endsWith('.html')){var _c=location.pathname.replace(/\/index\.html$/,'/').replace(/\.html$/,'');history.replaceState(null,'',_c+location.search+location.hash);}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "A Late Night Reborn", "url": "https://alatenightreborn.com/", "description": "A Late Night Reborn's guides and signups for Final Fantasy XIV Field Operation Raids."}, {"@type": "Organization", "name": "A Late Night Reborn", "url": "https://alatenightreborn.com/", "logo": "https://alatenightreborn.com/assets/alnr%20logo.png", "sameAs": ["https://discord.gg/alnr"]}]}</script>
 </head>
 <body class="ds-page-home ds-home-raid-picker">
+  <a href="#main-content" class="skip-link">Skip to content</a>
 
 
     <div class="site-wrapper">
@@ -47,13 +51,13 @@
                 </nav>
                 <a href="https://discord.gg/alnr" target="_blank" rel="noopener" class="header-discord">Discord</a>
 
-                <button class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
-                <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Theme options">&#9728;</button>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
             </div>
         </header>
 
         <!-- ── Main ── -->
-        <main class="main-content">
+        <main id="main-content" class="main-content">
 
             <div class="ds-home-sky">
                 <div class="ds-sky-art">
@@ -108,8 +112,8 @@
                         A Late Night Reborn's guides for Field Operation Raids, covering how our community clears each section. Pick a raid to get started.
                     </p>
                     <div class="hero-actions">
-                        <a href="signups.html" class="hero-cta-btn">
-                            <span class="material-symbols-outlined">calendar_month</span>
+                        <a href="/signups" class="hero-cta-btn">
+                            <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
                             <span>View Upcoming Runs</span>
                         </a>
                     </div>
@@ -122,29 +126,29 @@
                     <!-- ── Sleek Raid Tab Navigation ── -->
                     <div class="raid-tab-bar ds-editorial-tabs" role="tablist" aria-label="Raid Guides">
                         <div class="guide-sidebar-heading home-sidebar-heading">
-                            <span class="material-symbols-outlined">swords</span>
+                            <span class="material-symbols-outlined" aria-hidden="true">swords</span>
                             <span>Raid Guides</span>
                         </div>
-                        <button class="raid-tab active" data-raid="ftb" role="tab" aria-selected="true" aria-controls="ftb-content">
+                        <button type="button" class="raid-tab active" data-raid="ftb" role="tab" aria-selected="true" aria-controls="ftb-content">
                             <span class="tab-dot blood"></span>
                             <span class="tab-title">Forked Tower: Blood</span>
                         </button>
-                        <button class="raid-tab" data-raid="ftm" role="tab" aria-selected="false" aria-controls="ftm-content">
+                        <button type="button" class="raid-tab" data-raid="ftm" role="tab" aria-selected="false" aria-controls="ftm-content">
                             <span class="tab-dot magic"></span>
                             <span class="tab-title">Forked Tower: Magic (Extreme)</span>
                         </button>
-                        <button class="raid-tab" data-raid="cod" role="tab" aria-selected="false" aria-controls="cod-content">
+                        <button type="button" class="raid-tab" data-raid="cod" role="tab" aria-selected="false" aria-controls="cod-content">
                             <span class="tab-dot chaotic"></span>
                             <span class="tab-title">Cloud of Darkness (Chaotic)</span>
                         </button>
-                        <button class="raid-tab" data-raid="ba" role="tab" aria-selected="false" aria-controls="ba-content">
+                        <button type="button" class="raid-tab" data-raid="ba" role="tab" aria-selected="false" aria-controls="ba-content">
                             <span class="tab-dot ba"></span>
                             <span class="tab-title">Baldesion Arsenal</span>
                         </button>
                         <div class="raid-tab is-locked" data-raid="drs" aria-disabled="true" title="Delubrum Reginae (Savage) guides coming soon">
                             <span class="tab-dot drs"></span>
                             <span class="tab-title">Delubrum Reginae (Savage)</span>
-                            <span class="tab-wip-tag"><span class="material-symbols-outlined">lock</span> WIP</span>
+                            <span class="tab-wip-tag"><span class="material-symbols-outlined" aria-hidden="true">lock</span> WIP</span>
                         </div>
                     </div>
                 </aside>
@@ -396,8 +400,8 @@
 
     </div>
 
-    <script src="js/config.js?v=1" defer></script>
-    <script src="js/theme.js?v=7" defer></script>
+    <script src="js/config.js?v=2" defer></script>
+    <script src="js/theme.js?v=8" defer></script>
     <script>
         (function () {
             var tabs = document.querySelectorAll('.raid-tab:not(.is-locked)');
@@ -447,7 +451,7 @@
             window.addEventListener('hashchange', checkUrlForRaid);
         })();
     </script>
-    <script src="js/nav.js?v=14" defer></script>
-    <script src="js/dreamscape.js?v=13"></script>
+    <script src="js/nav.js?v=15" defer></script>
+    <script src="js/dreamscape.js?v=14" defer></script>
 </body>
 </html>

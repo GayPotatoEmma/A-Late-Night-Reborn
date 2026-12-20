@@ -2,10 +2,26 @@
 
 (function () {
     const _cfg = window.ALNR_CONFIG || {};
+    const _u = window.ALNR_SIGNUP_UTILS || {};
     const DISCORD_CLIENT_ID = _cfg.DISCORD_CLIENT_ID || "1526282207185080411";
 
     function getApiUrl() {
+        if (typeof _cfg.getApiUrl === 'function') return _cfg.getApiUrl(true);
         return _cfg.API_URL || 'https://api.alatenightreborn.com';
+    }
+
+    function safeHttpUrl(raw) {
+        return typeof _u.safeHttpUrl === 'function' ? _u.safeHttpUrl(raw) : '';
+    }
+
+    function matchSignupToEvent(s, ev) {
+        if (typeof _u.matchSignupToEvent === 'function') return _u.matchSignupToEvent(s, ev);
+        if (!s || !ev) return false;
+        return Boolean(
+            (s.event_id && ev.id && s.event_id === ev.id) ||
+            (s.run_key && ev.run_key && s.run_key === ev.run_key && (!s.content_type || s.content_type === ev.content_type)) ||
+            (s.tab_name && ev.tab_name && s.tab_name === ev.tab_name)
+        );
     }
 
     let currentUser = null;
@@ -25,8 +41,10 @@
     let verifyReverifyMode = false;
     let verifyBusy = false;
     let verifyAlert = null;
+    let verifyDraftInput = '';
     let lastModalTrigger = null;
     let statsNeedsCountUp = true;
+    let justSubmittedEventId = null;
 
     function shouldAnimateRefresh() {
         const html = document.documentElement;
@@ -320,18 +338,21 @@
     }
 
     function buildFallbackGcalUrl(ev) {
-        if (!ev || ev.is_cancelled || !ev.start_time) return '';
-        const startMs = Number(ev.start_time) * 1000;
-        if (!Number.isFinite(startMs) || startMs <= 0) return '';
-        const fmt = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-        const startStr = fmt(startMs);
-        const endStr = fmt(startMs + 3 * 3600 * 1000);
-        const params = new URLSearchParams({
-            action: 'TEMPLATE',
-            text: ev.name || 'ALNR Community Run',
-            dates: `${startStr}/${endStr}`
-        });
-        return `https://calendar.google.com/calendar/render?${params.toString()}`;
+        return typeof _u.buildFallbackGcalUrl === 'function' ? _u.buildFallbackGcalUrl(ev) : '';
+    }
+
+    function formatAssignmentCallout(signup) {
+        if (!signup) return '';
+        if (signup.roster_status === 'selected') {
+            const parts = [
+                signup.assigned_party_label || (signup.assigned_party ? `Party ${signup.assigned_party}` : ''),
+                signup.assigned_role || '',
+                signup.assigned_job || ''
+            ].filter(Boolean);
+            return parts.length ? `Your Spot: ${parts.join(' • ')}` : 'Selected for Main Roster';
+        }
+        if (signup.roster_status === 'standby') return 'Your Status: Backup';
+        return '';
     }
 
     function updateSignupAuthVisibility() {
@@ -352,20 +373,21 @@
             if (connectPrompt) connectPrompt.style.display = 'none';
 
             // Check if user is already signed up for the selected run block
-            const existingSignup = selectedEvent ? mySignupsList.find(s => {
-                if (s.event_id && selectedEvent.id && s.event_id === selectedEvent.id) return true;
-                if (s.run_key && selectedEvent.run_key && s.run_key === selectedEvent.run_key && (!s.content_type || s.content_type === selectedEvent.content_type)) return true;
-                if (s.tab_name && selectedEvent.tab_name && s.tab_name === selectedEvent.tab_name) return true;
-                return false;
-            }) : null;
+            const existingSignup = selectedEvent ? mySignupsList.find(s => matchSignupToEvent(s, selectedEvent)) : null;
 
             if (existingSignup) {
                 isAlreadySignedUp = true;
                 if (fieldsSection) fieldsSection.style.display = 'none';
                 if (alreadyRegisteredBox) {
                     alreadyRegisteredBox.style.display = 'flex';
+                    const justSubEl = document.getElementById('already-registered-just-submitted');
+                    if (justSubEl) {
+                        const showJustSub = Boolean(selectedEvent && justSubmittedEventId && String(selectedEvent.id) === String(justSubmittedEventId));
+                        justSubEl.style.display = showJustSub ? 'inline-flex' : 'none';
+                    }
                     const titleEl = document.getElementById('already-registered-title');
                     const pillEl = document.getElementById('already-registered-run-pill');
+                    const rosterRowEl = document.getElementById('already-registered-roster-row');
                     const descEl = document.getElementById('already-registered-desc');
                     if (titleEl) {
                         if (existingSignup.character_name) {
@@ -376,16 +398,11 @@
                     }
                     if (pillEl) {
                         if (selectedEvent) {
-                            const ct = String(selectedEvent.content_type || 'FT:B');
-                            let ctCls = 'ftb';
-                            if (ct === 'FT:M') ctCls = 'ftm';
-                            else if (ct === 'Chaotic') ctCls = 'chaotic';
-                            else if (ct === 'BA') ctCls = 'ba';
-                            else if (ct === 'DRS') ctCls = 'drs';
+                            const rm = typeof _u.getRaidMeta === 'function' ? _u.getRaidMeta(selectedEvent.content_type) : { badgeClass: 'ftb', label: selectedEvent.content_type || 'FT:B' };
                             const cleanName = cleanRunTitle(selectedEvent.name || '');
                             const timeLabel = formatRunDateTime(selectedEvent);
                             pillEl.innerHTML = `
-                                <span class="already-registered-raid-tag is-${ctCls}">${escapeHtml(ct)}</span>
+                                <span class="already-registered-raid-tag is-${escapeHtml(rm.badgeClass)}">${escapeHtml(rm.label)}</span>
                                 <span class="already-registered-run-name">${escapeHtml(cleanName)}</span>
                                 <span class="already-registered-sep" aria-hidden="true">&bull;</span>
                                 <span class="already-registered-run-time">${escapeHtml(timeLabel)}</span>
@@ -395,18 +412,84 @@
                             pillEl.style.display = 'none';
                         }
                     }
+                    if (rosterRowEl) {
+                        if (!existingSignup.is_cancelled) {
+                            const rStatus = existingSignup.roster_status || 'pending';
+                            let chipHtml = '';
+                            if (rStatus === 'selected') {
+                                const assignParts = [
+                                    existingSignup.assigned_party_label || (existingSignup.assigned_party ? `Party ${existingSignup.assigned_party}` : ''),
+                                    existingSignup.assigned_role || '',
+                                    existingSignup.assigned_job || ''
+                                ].filter(Boolean);
+                                chipHtml = `<span class="already-registered-status-chip is-selected"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1rem;">verified</span> Selected: ${escapeHtml(assignParts.join(' • ') || 'Main Roster')}</span>`;
+                            } else if (rStatus === 'standby') {
+                                chipHtml = `<span class="already-registered-status-chip is-standby"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1rem;">hourglass_top</span> Backup</span>`;
+                            } else {
+                                chipHtml = `<span class="already-registered-status-chip is-pending"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1rem;">schedule_send</span> Roster Pending</span>`;
+                            }
+                            rosterRowEl.innerHTML = chipHtml;
+                            rosterRowEl.style.display = 'flex';
+                        } else {
+                            rosterRowEl.style.display = 'none';
+                        }
+                    }
                     if (descEl) {
                         descEl.innerHTML = `Need to update roles or withdraw? Open a ticket in our <a href="https://discord.gg/alnr" target="_blank" rel="noopener">Discord</a>.`;
                     }
-                    const calBtn = document.getElementById('btn-already-registered-calendar');
-                    if (calBtn) {
-                        const calUrl = existingSignup.gcal_url || buildFallbackGcalUrl(selectedEvent);
+
+                    // Wire Universal Calendar menu (Google Calendar + .ics)
+                    const calWrap = document.getElementById('already-registered-cal-wrap');
+                    const calGcalLink = document.getElementById('already-registered-cal-gcal');
+                    const calIcsBtn = document.getElementById('already-registered-cal-ics');
+                    const calDropdown = document.getElementById('already-registered-cal-menu');
+                    const calTrigger = document.getElementById('btn-already-registered-calendar');
+                    const calUrl = safeHttpUrl(existingSignup.gcal_url || buildFallbackGcalUrl(selectedEvent));
+                    if (calWrap) {
                         if (calUrl && !existingSignup.is_cancelled) {
-                            calBtn.href = calUrl;
-                            calBtn.style.display = 'inline-flex';
+                            calWrap.style.display = 'inline-flex';
+                            if (calGcalLink) calGcalLink.href = calUrl;
+                            if (calIcsBtn) {
+                                calIcsBtn.onclick = () => {
+                                    if (calDropdown) calDropdown.hidden = true;
+                                    if (calTrigger) calTrigger.setAttribute('aria-expanded', 'false');
+                                    if (typeof _u.downloadEventIcs === 'function') {
+                                        _u.downloadEventIcs(Object.assign({}, selectedEvent || {}, existingSignup));
+                                    }
+                                };
+                            }
                         } else {
-                            calBtn.removeAttribute('href');
-                            calBtn.style.display = 'none';
+                            calWrap.style.display = 'none';
+                        }
+                    }
+
+                    // Wire View Application modal button
+                    const viewAppBtn = document.getElementById('btn-already-registered-app');
+                    if (viewAppBtn) {
+                        viewAppBtn.style.display = 'inline-flex';
+                        viewAppBtn.onclick = () => openApplicationModal(existingSignup);
+                    }
+
+                    // Wire View Roster in-page lightbox button
+                    const rosterBtn = document.getElementById('btn-already-registered-roster');
+                    const safeRosterUrl = safeHttpUrl(existingSignup.roster_image_url);
+                    if (rosterBtn) {
+                        if (safeRosterUrl && !existingSignup.is_cancelled) {
+                            rosterBtn.style.display = 'inline-flex';
+                            rosterBtn.onclick = () => {
+                                if (typeof _u.openRosterLightbox === 'function') {
+                                    _u.openRosterLightbox({
+                                        url: safeRosterUrl,
+                                        title: cleanRunTitle((selectedEvent && selectedEvent.name) || existingSignup.run_name || 'Run Roster'),
+                                        assignmentLabel: formatAssignmentCallout(existingSignup),
+                                        trigger: rosterBtn
+                                    });
+                                } else {
+                                    window.open(safeRosterUrl, '_blank', 'noopener,noreferrer');
+                                }
+                            };
+                        } else {
+                            rosterBtn.style.display = 'none';
                         }
                     }
                 }
@@ -609,12 +692,21 @@
             }
         } catch (e) {
             console.error('[Signups] Failed to fetch events:', e);
-            if (container) {
-                container.innerHTML = `
-                    <div style="color: var(--text-muted); padding: 1.5rem; text-align: center;">
-                        Could not load upcoming runs from server. Check connection or try refreshing.
+            const grid = document.getElementById('runs-grid');
+            if (grid) {
+                grid.setAttribute('aria-busy', 'false');
+                grid.innerHTML = `
+                    <div class="stats-empty-box" style="grid-column: 1 / -1;">
+                        <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Could not load upcoming runs</div>
+                        <div style="margin-bottom: 0.85rem;">Check your connection and try again.</div>
+                        <button type="button" class="btn-prefs-secondary" id="btn-retry-load-events">
+                            <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1rem;">refresh</span>
+                            <span>Retry</span>
+                        </button>
                     </div>
                 `;
+                const retryBtn = document.getElementById('btn-retry-load-events');
+                if (retryBtn) retryBtn.onclick = () => loadEvents();
             }
         }
     }
@@ -622,6 +714,7 @@
     function renderEventsGrid() {
         const grid = document.getElementById('runs-grid');
         if (!grid) return;
+        grid.setAttribute('aria-busy', 'false');
 
         const filtered = allEvents.filter(ev => {
             if (activeFilter === 'all') return true;
@@ -635,69 +728,54 @@
 
         grid.innerHTML = filtered.map(ev => {
             const isSelected = selectedEvent && selectedEvent.id === ev.id;
-            let typeBadgeClass = 'ftb';
-            let badgeLabel = 'FT:B';
-            if (ev.content_type === 'FT:M') {
-                typeBadgeClass = 'ftm';
-                badgeLabel = 'FT:M';
-            } else if (ev.content_type === 'Chaotic') {
-                typeBadgeClass = 'chaotic';
-                badgeLabel = 'Chaotic';
-            } else if (ev.content_type === 'BA') {
-                typeBadgeClass = 'ba';
-                badgeLabel = 'BA';
-            } else if (ev.content_type === 'DRS') {
-                typeBadgeClass = 'drs';
-                badgeLabel = 'DRS';
-            }
+            const rm = typeof _u.getRaidMeta === 'function' ? _u.getRaidMeta(ev.content_type) : { badgeClass: 'ftb', label: ev.content_type || 'FT:B' };
+            const typeBadgeClass = rm.badgeClass;
+            const badgeLabel = rm.label;
 
             const isDisabled = Boolean(ev.is_closed || ev.is_cancelled);
-            const maxSlots = ev.max_slots || (ev.content_type === 'Chaotic' ? 24 : 48);
-            const rosterCount = ev.roster_count || maxSlots;
+            const maxSlots = Number(ev.max_slots || (ev.content_type === 'Chaotic' ? 24 : 48));
+            const signupCount = Number(ev.signup_count || 0);
+            const rosterCount = Number(ev.roster_count || maxSlots);
             const fullTooltip = `Main roster is full (${rosterCount}/${maxSlots}) - signups are still open for backups`;
 
             const cardTitleAttr = ev.is_cancelled
                 ? 'This run has been cancelled'
                 : (ev.is_closed ? 'Signups for this run are closed' : '');
 
-            const matchedMySignup = currentUser ? mySignupsList.find(s =>
-                (s.event_id && ev.id && s.event_id === ev.id) ||
-                (s.run_key && ev.run_key && s.run_key === ev.run_key && (!s.content_type || s.content_type === ev.content_type)) ||
-                (s.tab_name && ev.tab_name && s.tab_name === ev.tab_name)
-            ) : null;
+            const matchedMySignup = currentUser ? mySignupsList.find(s => matchSignupToEvent(s, ev)) : null;
 
             let userPillHtml = '';
             if (matchedMySignup && !ev.is_cancelled) {
                 if (matchedMySignup.roster_status === 'selected') {
                     const pLbl = matchedMySignup.assigned_party_label || 'Selected';
-                    userPillHtml = `<span class="run-user-status-pill is-selected"><span class="material-symbols-outlined" style="font-size: 0.86rem;">verified</span> ${escapeHtml(pLbl)}</span>`;
+                    userPillHtml = `<span class="run-user-status-pill is-selected"><span class="material-symbols-outlined" aria-hidden="true" style="font-size: 0.86rem;">verified</span> ${escapeHtml(pLbl)}</span>`;
                 } else if (matchedMySignup.roster_status === 'standby') {
-                    userPillHtml = `<span class="run-user-status-pill is-standby"><span class="material-symbols-outlined" style="font-size: 0.86rem;">hourglass_top</span> Backup</span>`;
+                    userPillHtml = `<span class="run-user-status-pill is-standby"><span class="material-symbols-outlined" aria-hidden="true" style="font-size: 0.86rem;">hourglass_top</span> Backup</span>`;
                 } else {
-                    userPillHtml = `<span class="run-user-status-pill is-pending"><span class="material-symbols-outlined" style="font-size: 0.86rem;">check_circle</span> Signed Up</span>`;
+                    userPillHtml = `<span class="run-user-status-pill is-pending"><span class="material-symbols-outlined" aria-hidden="true" style="font-size: 0.86rem;">check_circle</span> Signed Up</span>`;
                 }
             }
 
             let rightBadgeHtml = '';
             if (ev.is_cancelled) {
-                rightBadgeHtml = `<span class="ds-run-status is-cancelled"><span class="material-symbols-outlined">cancel</span> Cancelled</span>`;
+                rightBadgeHtml = `<span class="ds-run-status is-cancelled"><span class="material-symbols-outlined" aria-hidden="true">cancel</span> Cancelled</span>`;
             } else if (ev.is_closed) {
-                rightBadgeHtml = `<span class="ds-run-status is-closed"><span class="material-symbols-outlined">lock</span> Closed (${ev.signup_count})</span>`;
+                rightBadgeHtml = `<span class="ds-run-status is-closed"><span class="material-symbols-outlined" aria-hidden="true">lock</span> Closed (${signupCount})</span>`;
             } else if (ev.is_roster_full) {
-                rightBadgeHtml = `<span class="ds-run-status is-full"><span class="material-symbols-outlined">group</span> ${ev.signup_count} / ${maxSlots}</span>`;
+                rightBadgeHtml = `<span class="ds-run-status is-full"><span class="material-symbols-outlined" aria-hidden="true">group</span> ${signupCount} / ${maxSlots}</span>`;
             } else {
-                rightBadgeHtml = `<span class="ds-run-status is-open"><span class="material-symbols-outlined">group</span> ${ev.signup_count} / ${maxSlots}</span>`;
+                rightBadgeHtml = `<span class="ds-run-status is-open"><span class="material-symbols-outlined" aria-hidden="true">group</span> ${signupCount} / ${maxSlots}</span>`;
             }
 
             const inlineWarnHtml = (ev.is_roster_full && !isDisabled)
-                ? `<span class="run-backups-icon" data-tooltip="${escapeHtml(fullTooltip)}" aria-label="${escapeHtml(fullTooltip)}"><span class="material-symbols-outlined">warning</span></span>`
+                ? `<span class="run-backups-icon" tabindex="0" role="note" data-tooltip="${escapeHtml(fullTooltip)}" aria-label="${escapeHtml(fullTooltip)}" onclick="event.stopPropagation()"><span class="material-symbols-outlined" aria-hidden="true">warning</span></span>`
                 : '';
 
             return `
-                <div class="run-select-card ds-run-card raid-${typeBadgeClass} ${isSelected ? 'selected' : ''} ${isDisabled ? 'is-closed' : ''} ${ev.is_cancelled ? 'is-cancelled' : ''}" data-run-id="${ev.id}" role="button" tabindex="${isDisabled ? '-1' : '0'}" aria-disabled="${isDisabled ? 'true' : 'false'}" aria-pressed="${isSelected ? 'true' : 'false'}" title="${cardTitleAttr}">
+                <div class="run-select-card ds-run-card raid-${escapeHtml(typeBadgeClass)} ${isSelected ? 'selected' : ''} ${isDisabled ? 'is-closed' : ''} ${ev.is_cancelled ? 'is-cancelled' : ''}" data-run-id="${escapeHtml(ev.id)}" role="button" tabindex="${isDisabled ? '-1' : '0'}" aria-disabled="${isDisabled ? 'true' : 'false'}" aria-pressed="${isSelected ? 'true' : 'false'}" title="${escapeHtml(cardTitleAttr)}">
                     <div class="ds-run-top">
                         <div class="ds-run-title-group">
-                            <span class="run-type-badge ${typeBadgeClass}">${badgeLabel}</span>
+                            <span class="run-type-badge ${escapeHtml(typeBadgeClass)}">${escapeHtml(badgeLabel)}</span>
                             <span class="run-card-title">${escapeHtml(cleanRunTitle(ev.name))}</span>
                             ${inlineWarnHtml}
                         </div>
@@ -705,7 +783,7 @@
                     </div>
                     <div class="ds-run-bottom">
                         <span class="run-card-time">
-                            <span class="material-symbols-outlined" style="font-size: 0.95rem;">schedule</span>
+                            <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 0.95rem;">schedule</span>
                             <span>${escapeHtml(formatRunDateTime(ev))}</span>
                         </span>
                         ${userPillHtml}
@@ -908,7 +986,8 @@
                         setChipSelected(b, false);
                     });
 
-                    if (roleId !== 'Any') {
+                    const anyPlayableBtn = playableContainer.querySelector('.chip-btn[data-role="Any"]');
+                    if (roleId !== 'Any' && !(anyPlayableBtn && anyPlayableBtn.classList.contains('selected'))) {
                         const matchBtn = playableContainer.querySelector(`.chip-btn[data-role="${roleId}"]`);
                         if (matchBtn && !matchBtn.classList.contains('selected')) {
                             setChipSelected(matchBtn, true);
@@ -937,17 +1016,9 @@
 
         container.querySelectorAll('.chip-btn').forEach(btn => {
             btn.onclick = () => {
-                const roleId = btn.getAttribute('data-role');
                 btn.removeAttribute('data-auto-preferred');
-                if (roleId === 'Any') {
-                    // Toggle Any
-                    const isSelected = toggleChipSelected(btn);
-                    if (isSelected) {
-                        container.querySelectorAll('.chip-btn:not([data-role="Any"])').forEach(b => {
-                            b.removeAttribute('data-auto-preferred');
-                            setChipSelected(b, true);
-                        });
-                    }
+                if (typeof _u.syncAnyRoleChips === 'function') {
+                    _u.syncAnyRoleChips(container, btn);
                 } else {
                     toggleChipSelected(btn);
                 }
@@ -1069,8 +1140,10 @@
                     </div>
 
                     <div class="dynamic-jobs-box" data-pref-field="phantom_jobs_lvl">
-                        <div class="jobs-role-title">
-                            <span class="material-symbols-outlined">military_tech</span> Phantom Jobs Fully Leveled
+                        <div class="jobs-role-title" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span class="material-symbols-outlined" aria-hidden="true">military_tech</span>
+                            <span>Phantom Jobs Fully Leveled</span>
+                            <span class="form-counter-pill" id="counter-phantom-lvl">0 / 6 min</span>
                         </div>
                         <div class="form-hint" style="margin-bottom: 0.75rem;">You are required to have at least 6 phantom jobs leveled.</div>
                         <div class="quick-toggle-actions">
@@ -1084,6 +1157,7 @@
                 </div>
             `;
             attachPhantomChipHandlers();
+            updatePhantomLvlCounter();
 
         } else if (contentType === 'BA') {
             container.innerHTML = `
@@ -1252,9 +1326,35 @@
         closePhantomExpWarningModal();
     }
 
+    function updatePhantomLvlCounter() {
+        const pill = document.getElementById('counter-phantom-lvl');
+        const group = document.getElementById('chips-phantom-lvl');
+        if (!pill || !group) return;
+        const count = group.querySelectorAll('.chip-btn.selected').length;
+        pill.textContent = `${count} / 6 min`;
+        pill.classList.toggle('is-met', count >= 6);
+        pill.classList.toggle('is-warn', count > 0 && count < 6);
+    }
+
+    function focusValidationSection(el, message) {
+        showStatusAlert(message, 'error');
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.remove('form-section-highlight');
+            void el.offsetWidth;
+            el.classList.add('form-section-highlight');
+            if (typeof el.focus === 'function' && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) {
+                el.focus();
+            }
+        }
+    }
+
     function attachPhantomChipHandlers() {
         document.querySelectorAll('#chips-phantom-exp .chip-btn, #chips-phantom-lvl .chip-btn').forEach(btn => {
-            btn.onclick = () => toggleChipSelected(btn);
+            btn.onclick = () => {
+                toggleChipSelected(btn);
+                updatePhantomLvlCounter();
+            };
         });
         document.querySelectorAll('.dynamic-jobs-box .btn-mini-toggle[data-toggle-target]').forEach(btn => {
             btn.onclick = () => {
@@ -1267,6 +1367,7 @@
                 document.querySelectorAll(`#${targetId} .chip-btn`).forEach(b => {
                     setChipSelected(b, state);
                 });
+                updatePhantomLvlCounter();
             };
         });
     }
@@ -1274,7 +1375,6 @@
     // ── Form Submission ──────────────────────────────────────────────────────────
 
     async function submitSignup() {
-        const alertBox = document.getElementById('signup-status-alert');
         const submitBtn = document.getElementById('btn-submit-form');
 
         if (!selectedEvent) {
@@ -1282,8 +1382,13 @@
             return;
         }
 
+        if (selectedEvent.is_cancelled) {
+            showStatusAlert(`Cannot submit: "${selectedEvent.name}" has been cancelled.`, 'error');
+            return;
+        }
+
         if (selectedEvent.is_closed) {
-            showStatusAlert(`🔒 Cannot submit: signups for "${selectedEvent.name}" have been closed by the hosts.`, 'error');
+            showStatusAlert(`Cannot submit: signups for "${selectedEvent.name}" have been closed by the hosts.`, 'error');
             return;
         }
 
@@ -1301,39 +1406,38 @@
         const discordName = document.getElementById('input-discord-name').value.trim();
 
         if (!charName) {
-            showStatusAlert('Please enter your full in-game character name.', 'error');
+            focusValidationSection(document.getElementById('input-char-name'), 'Please enter your full in-game character name.');
             return;
         }
 
         if (!discordName) {
-            showStatusAlert('Please enter your Discord username.', 'error');
+            focusValidationSection(document.getElementById('input-discord-name'), 'Please enter your Discord username.');
             return;
         }
 
         const preferredRoleBtn = document.querySelector('#preferred-role-chips .chip-btn.selected');
         if (!preferredRoleBtn) {
-            showStatusAlert('Please select your preferred role.', 'error');
+            focusValidationSection(document.getElementById('preferred-role-chips'), 'Please select your preferred role.');
             return;
         }
         const preferredRole = preferredRoleBtn.getAttribute('data-role');
 
         const playableRoles = getSelectedPlayableRoles();
         if (playableRoles.length === 0) {
-            showStatusAlert('Please select at least one playable role.', 'error');
+            focusValidationSection(document.getElementById('playable-roles-chips'), 'Please select at least one playable role.');
             return;
         }
 
         const partyPref = getSelectedPartyPreferences();
         if (!partyPref) {
-            showStatusAlert('Please select your party preference.', 'error');
+            focusValidationSection(document.getElementById('party-pref-chips'), 'Please select your party preference.');
             return;
         }
 
         const progSelect = document.getElementById('input-prog-point');
         const progPoint = progSelect ? progSelect.value : '';
         if (!progPoint) {
-            showStatusAlert('Please select your furthest progression point.', 'error');
-            if (progSelect) progSelect.focus();
+            focusValidationSection(progSelect, 'Please select your furthest progression point.');
             return;
         }
 
@@ -1388,23 +1492,23 @@
             payload.phys_ranged_dps = (playableRoles.includes('Physical Ranged DPS') || playableRoles.includes('Any')) ? getGroupJobs('phys_ranged_dps') : [];
 
             if ((playableRoles.includes('Tank') || playableRoles.includes('Any')) && payload.tanks.length === 0) {
-                showStatusAlert('Please select at least one job you can play for Tanks.', 'error');
+                focusValidationSection(document.querySelector('[data-role-group="tanks"]'), 'Please select at least one job you can play for Tanks.');
                 return;
             }
             if ((playableRoles.includes('Regen Healer') || playableRoles.includes('Shield Healer') || playableRoles.includes('Any')) && payload.healers.length === 0) {
-                showStatusAlert('Please select at least one job you can play for Healers.', 'error');
+                focusValidationSection(document.querySelector('[data-role-group="healers"]'), 'Please select at least one job you can play for Healers.');
                 return;
             }
             if ((playableRoles.includes('Melee DPS') || playableRoles.includes('Any')) && payload.melee_dps.length === 0) {
-                showStatusAlert('Please select at least one job you can play for Melee DPS.', 'error');
+                focusValidationSection(document.querySelector('[data-role-group="melee_dps"]'), 'Please select at least one job you can play for Melee DPS.');
                 return;
             }
             if ((playableRoles.includes('Magical DPS') || playableRoles.includes('Any')) && payload.magical_dps.length === 0) {
-                showStatusAlert('Please select at least one job you can play for Magical DPS.', 'error');
+                focusValidationSection(document.querySelector('[data-role-group="magical_dps"]'), 'Please select at least one job you can play for Magical DPS.');
                 return;
             }
             if ((playableRoles.includes('Physical Ranged DPS') || playableRoles.includes('Any')) && payload.phys_ranged_dps.length === 0) {
-                showStatusAlert('Please select at least one job you can play for Physical Ranged DPS.', 'error');
+                focusValidationSection(document.querySelector('[data-role-group="phys_ranged_dps"]'), 'Please select at least one job you can play for Physical Ranged DPS.');
                 return;
             }
 
@@ -1413,7 +1517,7 @@
             payload.phantom_jobs_lvl = Array.from(document.querySelectorAll('#chips-phantom-lvl .chip-btn.selected')).map(b => b.getAttribute('data-job'));
 
             if (payload.phantom_jobs_lvl.length < 6) {
-                showStatusAlert('You are required to have at least 6 phantom jobs leveled. Please select at least 6 leveled jobs.', 'error');
+                focusValidationSection(document.querySelector('[data-pref-field="phantom_jobs_lvl"]'), 'You are required to have at least 6 phantom jobs leveled. Please select at least 6 leveled jobs.');
                 return;
             }
 
@@ -1454,7 +1558,8 @@
 
             const cleanType = cleanRunTitle(selectedEvent.name);
             const runDisplayName = `${selectedEvent.content_type} ${cleanType}`;
-            showStatusAlert(`🎉 Successfully signed up for ${runDisplayName} as ${charName}!`, 'success');
+            justSubmittedEventId = selectedEvent.id;
+            showStatusAlert(`Successfully signed up for ${runDisplayName} as ${charName}!`, 'success');
             await loadMySignups();
             loadEvents(); // Refresh signup counts
 
@@ -1463,193 +1568,221 @@
             showStatusAlert(err.message || 'Submission failed', 'error');
         } finally {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = `<span>Submit Signup</span><span class="material-symbols-outlined">send</span>`;
+            submitBtn.innerHTML = `<span>Submit Signup</span><span class="material-symbols-outlined" aria-hidden="true">send</span>`;
             updateSignupAuthVisibility();
         }
     }
 
-    async function loadMySignups() {
+    async function loadMySignups(preFetchedRawSignups) {
         if (!currentUser) return;
 
         const list = document.getElementById('my-signups-list');
 
         try {
-            const res = await fetch(`${getApiUrl()}/api/public/signups/my`, {
-                credentials: 'include'
-            });
-            if (res.ok) {
+            let rawSignups = preFetchedRawSignups;
+            if (!Array.isArray(rawSignups)) {
+                const res = await fetch(`${getApiUrl()}/api/public/signups/my`, {
+                    credentials: 'include'
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
-                const rawSignups = data.signups || [];
-                // Only keep signups that have an active upcoming event attached
-                mySignupsList = rawSignups.filter(s => {
-                    if (s.event_id && allEvents.some(e => e.id === s.event_id)) {
-                        return true;
+                rawSignups = data.signups || [];
+            }
+
+            // Only keep signups that have an active upcoming event attached
+            mySignupsList = rawSignups.filter(s => allEvents.some(e => matchSignupToEvent(s, e)));
+
+            const countBadge = document.getElementById('profile-tab-signups-count');
+            if (countBadge) {
+                countBadge.textContent = String(mySignupsList.length);
+                countBadge.style.display = mySignupsList.length > 0 ? 'inline-flex' : 'none';
+            }
+
+            if (list && mySignupsList.length > 0) {
+                list.innerHTML = mySignupsList.map((s, idx) => {
+                    const matchedEvent = allEvents.find(e => matchSignupToEvent(s, e));
+                    const contentType = (matchedEvent && matchedEvent.content_type) || s.content_type || (
+                        s.tab_name.includes('[FT:M]') ? 'FT:M' :
+                        s.tab_name.includes('[C]') ? 'Chaotic' :
+                        s.tab_name.includes('[DRS]') ? 'DRS' :
+                        s.tab_name.includes('[BA]') ? 'BA' : 'FT:B'
+                    );
+
+                    const rawName = (matchedEvent && matchedEvent.name) || s.run_name || s.tab_name;
+                    const runTitle = cleanRunTitle(rawName);
+                    const runTimeStr = formatRunDateTime(matchedEvent || s);
+                    const isCancelled = Boolean((matchedEvent && matchedEvent.is_cancelled) || s.is_cancelled);
+
+                    const rm = typeof _u.getRaidMeta === 'function' ? _u.getRaidMeta(contentType) : { badgeClass: 'ftb', label: contentType };
+                    const typeBadgeClass = rm.badgeClass;
+                    const badgeLabel = rm.label;
+
+                    let rosterBannerHtml = '';
+                    let quickLinksHtml = '';
+                    if (!isCancelled) {
+                        const rStatus = s.roster_status || 'pending';
+                        if (rStatus === 'selected') {
+                            const assignParts = [
+                                s.assigned_party_label || (s.assigned_party ? `Party ${s.assigned_party}` : ''),
+                                s.assigned_role || '',
+                                s.assigned_job || ''
+                            ].filter(Boolean);
+                            const assignSummary = assignParts.length > 0 ? assignParts.join(' • ') : 'Main Roster';
+                            rosterBannerHtml = `
+                                <div class="my-signup-roster-banner is-selected">
+                                    <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+                                    <span>Selected: ${escapeHtml(assignSummary)}</span>
+                                </div>
+                            `;
+                        } else if (rStatus === 'standby') {
+                            rosterBannerHtml = `
+                                <div class="my-signup-roster-banner is-standby">
+                                    <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+                                    <span>Backup</span>
+                                </div>
+                            `;
+                        } else {
+                            rosterBannerHtml = `
+                                <div class="my-signup-roster-banner is-pending">
+                                    <span class="material-symbols-outlined" aria-hidden="true">schedule_send</span>
+                                    <span>Signed Up - Roster Pending</span>
+                                </div>
+                            `;
+                        }
+
+                        const linkItems = [];
+                        const safeRoster = safeHttpUrl(s.roster_image_url);
+                        if (safeRoster) {
+                            linkItems.push(`
+                                <button type="button" class="my-signup-quick-link is-roster js-open-roster-btn" data-signup-idx="${idx}">
+                                    <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+                                    <span>View Roster</span>
+                                </button>
+                            `);
+                        }
+                        const calUrl = safeHttpUrl(s.gcal_url || buildFallbackGcalUrl(matchedEvent || s));
+                        if (calUrl) {
+                            linkItems.push(`
+                                <a href="${escapeHtml(calUrl)}" target="_blank" rel="noopener noreferrer" class="my-signup-quick-link is-calendar" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
+                                    <span class="material-symbols-outlined" aria-hidden="true">calendar_add_on</span>
+                                    <span>Google Cal</span>
+                                </a>
+                            `);
+                            linkItems.push(`
+                                <button type="button" class="my-signup-quick-link is-calendar js-download-ics-btn" data-signup-idx="${idx}">
+                                    <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                                    <span>.ics</span>
+                                </button>
+                            `);
+                        }
+                        if (linkItems.length > 0) {
+                            quickLinksHtml = `<div class="my-signup-quick-links">${linkItems.join('')}</div>`;
+                        }
                     }
-                    if (s.run_key && allEvents.some(e => e.run_key === s.run_key && (!s.content_type || e.content_type === s.content_type))) {
-                        return true;
-                    }
-                    if (s.tab_name && allEvents.some(e => e.tab_name === s.tab_name)) {
-                        return true;
-                    }
-                    return false;
+
+                    return `
+                        <div class="my-signup-item raid-${escapeHtml(typeBadgeClass)} ds-card-enter" style="--ds-i: ${Math.min(idx, 10)};" data-signup-idx="${idx}" role="button" tabindex="0" title="Click to view full application details">
+                            <div class="my-signup-item-top">
+                                <div class="my-signup-item-title-row">
+                                    <span class="run-type-badge ${escapeHtml(typeBadgeClass)}">${escapeHtml(badgeLabel)}</span>
+                                    <strong style="color: var(--text-primary); font-weight: 700; ${isCancelled ? 'text-decoration: line-through; opacity: 0.75;' : ''}">${escapeHtml(runTitle)}</strong>
+                                    ${isCancelled ? `<span class="run-cancelled-badge"><span class="material-symbols-outlined" aria-hidden="true" style="font-size: 0.9rem;">cancel</span> Cancelled</span>` : ''}
+                                </div>
+                                <span class="btn-view-application-more" aria-label="View application details" title="View application details">
+                                    <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+                                </span>
+                            </div>
+                            ${runTimeStr ? `
+                            <div class="my-signup-item-time">
+                                <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 0.95rem; color: var(--accent-purple);">schedule</span>
+                                <span>${escapeHtml(runTimeStr)}</span>
+                            </div>` : ''}
+                            ${rosterBannerHtml}
+                            <div class="my-signup-item-meta">
+                                Preferred: ${escapeHtml(s.preferred_role || 'Any')} | Party: ${escapeHtml(s.party_preference || 'Any')}
+                            </div>
+                            ${quickLinksHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                list.querySelectorAll('.js-open-roster-btn').forEach(btn => {
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        const idx = parseInt(btn.getAttribute('data-signup-idx'), 10);
+                        const s = mySignupsList[idx];
+                        if (!s) return;
+                        const matched = allEvents.find(ev => matchSignupToEvent(s, ev));
+                        const url = safeHttpUrl(s.roster_image_url);
+                        if (url && typeof _u.openRosterLightbox === 'function') {
+                            _u.openRosterLightbox({
+                                url,
+                                title: cleanRunTitle((matched && matched.name) || s.run_name || 'Run Roster'),
+                                assignmentLabel: formatAssignmentCallout(s),
+                                trigger: btn
+                            });
+                        }
+                    };
                 });
 
-                const countBadge = document.getElementById('profile-tab-signups-count');
-                if (countBadge) {
-                    countBadge.textContent = String(mySignupsList.length);
-                    countBadge.style.display = mySignupsList.length > 0 ? 'inline-flex' : 'none';
-                }
-                if (window.alnrHeaderProfile && typeof window.alnrHeaderProfile.setState === 'function') {
-                    window.alnrHeaderProfile.setState({ activeSignupsCount: mySignupsList.length });
-                }
-
-                if (list && mySignupsList.length > 0) {
-                    list.innerHTML = mySignupsList.map((s, idx) => {
-                        const matchedEvent = allEvents.find(e =>
-                            (s.event_id && e.id === s.event_id) ||
-                            (s.run_key && e.run_key === s.run_key && (!s.content_type || e.content_type === s.content_type)) ||
-                            (s.tab_name && e.tab_name === s.tab_name)
-                        );
-                        
-                        const contentType = (matchedEvent && matchedEvent.content_type) || s.content_type || (
-                            s.tab_name.includes('[FT:M]') ? 'FT:M' :
-                            s.tab_name.includes('[C]') ? 'Chaotic' :
-                            s.tab_name.includes('[DRS]') ? 'DRS' :
-                            s.tab_name.includes('[BA]') ? 'BA' : 'FT:B'
-                        );
-
-                        const rawName = (matchedEvent && matchedEvent.name) || s.run_name || s.tab_name;
-                        const runTitle = cleanRunTitle(rawName);
-                        const runTimeStr = formatRunDateTime(matchedEvent || s);
-                        const isCancelled = Boolean((matchedEvent && matchedEvent.is_cancelled) || s.is_cancelled);
-
-                        let typeBadgeClass = 'ftb';
-                        let badgeLabel = 'FT:B';
-                        if (contentType === 'FT:M') {
-                            typeBadgeClass = 'ftm';
-                            badgeLabel = 'FT:M';
-                        } else if (contentType === 'Chaotic') {
-                            typeBadgeClass = 'chaotic';
-                            badgeLabel = 'Chaotic';
-                        } else if (contentType === 'BA') {
-                            typeBadgeClass = 'ba';
-                            badgeLabel = 'BA';
-                        } else if (contentType === 'DRS') {
-                            typeBadgeClass = 'drs';
-                            badgeLabel = 'DRS';
+                list.querySelectorAll('.js-download-ics-btn').forEach(btn => {
+                    btn.onclick = (e) => {
+                        e.stopPropagation();
+                        const idx = parseInt(btn.getAttribute('data-signup-idx'), 10);
+                        const s = mySignupsList[idx];
+                        if (!s) return;
+                        const matched = allEvents.find(ev => matchSignupToEvent(s, ev));
+                        if (typeof _u.downloadEventIcs === 'function') {
+                            _u.downloadEventIcs(Object.assign({}, matched || {}, s));
                         }
+                    };
+                });
 
-                        let rosterBannerHtml = '';
-                        let quickLinksHtml = '';
-                        if (!isCancelled) {
-                            const rStatus = s.roster_status || 'pending';
-                            if (rStatus === 'selected') {
-                                const assignParts = [
-                                    s.assigned_party_label || (s.assigned_party ? `Party ${s.assigned_party}` : ''),
-                                    s.assigned_role || '',
-                                    s.assigned_job || ''
-                                ].filter(Boolean);
-                                const assignSummary = assignParts.length > 0 ? assignParts.join(' • ') : 'Main Roster';
-                                rosterBannerHtml = `
-                                    <div class="my-signup-roster-banner is-selected">
-                                        <span class="material-symbols-outlined">verified</span>
-                                        <span>Selected: ${escapeHtml(assignSummary)}</span>
-                                    </div>
-                                `;
-                            } else if (rStatus === 'standby') {
-                                rosterBannerHtml = `
-                                    <div class="my-signup-roster-banner is-standby">
-                                        <span class="material-symbols-outlined">hourglass_top</span>
-                                        <span>Backup</span>
-                                    </div>
-                                `;
-                            } else {
-                                rosterBannerHtml = `
-                                    <div class="my-signup-roster-banner is-pending">
-                                        <span class="material-symbols-outlined">schedule_send</span>
-                                        <span>Signed Up - Roster Pending</span>
-                                    </div>
-                                `;
-                            }
-
-                            const linkItems = [];
-                            if (s.roster_image_url) {
-                                linkItems.push(`
-                                    <a href="${escapeHtml(s.roster_image_url)}" target="_blank" rel="noopener noreferrer" class="my-signup-quick-link is-roster" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
-                                        <span class="material-symbols-outlined">grid_view</span>
-                                        <span>View Roster</span>
-                                    </a>
-                                `);
-                            }
-                            if (s.gcal_url) {
-                                linkItems.push(`
-                                    <a href="${escapeHtml(s.gcal_url)}" target="_blank" rel="noopener noreferrer" class="my-signup-quick-link is-calendar" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
-                                        <span class="material-symbols-outlined">calendar_add_on</span>
-                                        <span>Calendar</span>
-                                    </a>
-                                `);
-                            }
-                            if (linkItems.length > 0) {
-                                quickLinksHtml = `<div class="my-signup-quick-links">${linkItems.join('')}</div>`;
-                            }
+                list.querySelectorAll('.my-signup-item').forEach(item => {
+                    const idx = parseInt(item.getAttribute('data-signup-idx'), 10);
+                    item.onclick = () => {
+                        if (mySignupsList[idx]) {
+                            openApplicationModal(mySignupsList[idx]);
                         }
-
-                        return `
-                            <div class="my-signup-item raid-${typeBadgeClass} ds-card-enter" style="--ds-i: ${Math.min(idx, 10)};" data-signup-idx="${idx}" role="button" tabindex="0" title="Click to view full application details">
-                                <div class="my-signup-item-top">
-                                    <div class="my-signup-item-title-row">
-                                        <span class="run-type-badge ${typeBadgeClass}">${badgeLabel}</span>
-                                        <strong style="color: var(--text-primary); font-weight: 700; ${isCancelled ? 'text-decoration: line-through; opacity: 0.75;' : ''}">${escapeHtml(runTitle)}</strong>
-                                        ${isCancelled ? `<span class="run-cancelled-badge"><span class="material-symbols-outlined" style="font-size: 0.9rem;">cancel</span> Cancelled</span>` : ''}
-                                    </div>
-                                    <span class="btn-view-application-more" aria-label="View application details" title="View application details">
-                                        <span class="material-symbols-outlined">more_horiz</span>
-                                    </span>
-                                </div>
-                                ${runTimeStr ? `
-                                <div class="my-signup-item-time">
-                                    <span class="material-symbols-outlined" style="font-size: 0.95rem; color: var(--accent-purple);">schedule</span>
-                                    <span>${escapeHtml(runTimeStr)}</span>
-                                </div>` : ''}
-                                ${rosterBannerHtml}
-                                <div class="my-signup-item-meta">
-                                    Preferred: ${escapeHtml(s.preferred_role || 'Any')} | Party: ${escapeHtml(s.party_preference || 'Any')}
-                                </div>
-                                ${quickLinksHtml}
-                            </div>
-                        `;
-                    }).join('');
-
-                    list.querySelectorAll('.my-signup-item').forEach(item => {
-                        const idx = parseInt(item.getAttribute('data-signup-idx'), 10);
-                        item.onclick = () => {
+                    };
+                    item.onkeydown = (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
                             if (mySignupsList[idx]) {
                                 openApplicationModal(mySignupsList[idx]);
                             }
-                        };
-                        item.onkeydown = (e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                if (mySignupsList[idx]) {
-                                    openApplicationModal(mySignupsList[idx]);
-                                }
-                            }
-                        };
-                    });
-                } else if (list) {
-                    list.innerHTML = `
-                        <div class="stats-empty-box" style="grid-column: 1 / -1;">
-                            <span class="material-symbols-outlined" style="font-size: 2rem; color: var(--accent-purple); display: block; margin-bottom: 0.5rem;">event_busy</span>
-                            <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem;">No Active Signups Yet</div>
-                            <div>Select any open run on the <a href="signups.html" style="color: var(--accent-rose); text-decoration: underline;">Run Signups</a> page to register, and your upcoming runs and roster assignments will appear here.</div>
-                        </div>
-                    `;
-                }
-                updateSignupAuthVisibility();
-                renderEventsGrid();
+                        }
+                    };
+                });
+            } else if (list) {
+                list.innerHTML = `
+                    <div class="stats-empty-box" style="grid-column: 1 / -1;">
+                        <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 2rem; color: var(--accent-purple); display: block; margin-bottom: 0.5rem;">event_busy</span>
+                        <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem;">No Active Signups Yet</div>
+                        <div>Select any open run on the <a href="/signups" style="color: var(--accent-rose); text-decoration: underline;">Run Signups</a> page to register, and your upcoming runs and roster assignments will appear here.</div>
+                    </div>
+                `;
             }
+            updateSignupAuthVisibility();
+            renderEventsGrid();
         } catch (e) {
             console.warn('[My Signups]', e);
+            if (list) {
+                list.innerHTML = `
+                    <div class="stats-empty-box" style="grid-column: 1 / -1;">
+                        <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem;">Could not load your active signups</div>
+                        <div style="margin-bottom: 0.85rem;">Please check your connection and try again.</div>
+                        <button type="button" class="btn-prefs-secondary" id="btn-retry-my-signups">
+                            <span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1rem;">refresh</span>
+                            <span>Retry</span>
+                        </button>
+                    </div>
+                `;
+                const retryBtn = document.getElementById('btn-retry-my-signups');
+                if (retryBtn) retryBtn.onclick = () => loadMySignups();
+            }
+        } finally {
+            if (list) list.setAttribute('aria-busy', 'false');
         }
     }
 
@@ -1781,20 +1914,28 @@
             );
 
             const modalLinks = [];
-            if (signup.roster_image_url) {
+            const safeModalRoster = safeHttpUrl(signup.roster_image_url);
+            if (safeModalRoster) {
                 modalLinks.push(`
-                    <a href="${escapeHtml(signup.roster_image_url)}" target="_blank" rel="noopener noreferrer" class="my-signup-quick-link is-roster">
-                        <span class="material-symbols-outlined">grid_view</span>
-                        <span>View Full Roster Image</span>
-                    </a>
+                    <button type="button" id="modal-open-roster-btn" class="my-signup-quick-link is-roster">
+                        <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+                        <span>View Full Roster</span>
+                    </button>
                 `);
             }
-            if (signup.gcal_url) {
+            const modalCalUrl = safeHttpUrl(signup.gcal_url || buildFallbackGcalUrl(matchedEvent || signup));
+            if (modalCalUrl) {
                 modalLinks.push(`
-                    <a href="${escapeHtml(signup.gcal_url)}" target="_blank" rel="noopener noreferrer" class="my-signup-quick-link is-calendar">
-                        <span class="material-symbols-outlined">calendar_add_on</span>
-                        <span>Add to Google Calendar</span>
+                    <a href="${escapeHtml(modalCalUrl)}" target="_blank" rel="noopener noreferrer" class="my-signup-quick-link is-calendar">
+                        <span class="material-symbols-outlined" aria-hidden="true">calendar_add_on</span>
+                        <span>Google Calendar</span>
                     </a>
+                `);
+                modalLinks.push(`
+                    <button type="button" id="modal-download-ics-btn" class="my-signup-quick-link is-calendar">
+                        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                        <span>Download .ics</span>
+                    </button>
                 `);
             }
             const modalLinksRow = modalLinks.length > 0 ? `<div class="modal-roster-actions">${modalLinks.join('')}</div>` : '';
@@ -1927,6 +2068,28 @@
             </div>
         `;
 
+        const modalRosterBtn = document.getElementById('modal-open-roster-btn');
+        if (modalRosterBtn && safeHttpUrl(signup.roster_image_url)) {
+            modalRosterBtn.onclick = () => {
+                if (typeof _u.openRosterLightbox === 'function') {
+                    _u.openRosterLightbox({
+                        url: safeHttpUrl(signup.roster_image_url),
+                        title: cleanRunTitle((matchedEvent && matchedEvent.name) || signup.run_name || 'Run Roster'),
+                        assignmentLabel: formatAssignmentCallout(signup),
+                        trigger: modalRosterBtn
+                    });
+                }
+            };
+        }
+        const modalIcsBtn = document.getElementById('modal-download-ics-btn');
+        if (modalIcsBtn) {
+            modalIcsBtn.onclick = () => {
+                if (typeof _u.downloadEventIcs === 'function') {
+                    _u.downloadEventIcs(Object.assign({}, matchedEvent || {}, signup));
+                }
+            };
+        }
+
         lastModalTrigger = document.activeElement;
         modalBackdrop.style.display = 'flex';
         document.body.style.overflow = 'hidden';
@@ -2001,14 +2164,20 @@
     function validateFriendGroup() {
         const input = document.getElementById('input-friend-group');
         const errEl = document.getElementById('error-friend-group');
+        const counterEl = document.getElementById('counter-friend-group');
         if (!input) return true;
 
         const len = input.value.length;
+        if (counterEl) {
+            counterEl.textContent = `${len}/30`;
+            counterEl.classList.toggle('is-over', len > 30);
+            counterEl.classList.toggle('is-warn', len >= 24 && len <= 30);
+        }
         if (len > 30) {
             input.classList.add('has-error');
             if (errEl) {
                 errEl.style.display = 'flex';
-                errEl.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">error</span> Friend group name cannot exceed 30 characters (${len}/30).`;
+                errEl.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1rem; vertical-align: middle;">error</span> Friend group name cannot exceed 30 characters (${len}/30).`;
             }
             return false;
         } else {
@@ -2024,14 +2193,20 @@
     function validateNotes() {
         const input = document.getElementById('input-notes');
         const errEl = document.getElementById('error-notes');
+        const counterEl = document.getElementById('counter-notes');
         if (!input) return true;
 
         const len = input.value.length;
+        if (counterEl) {
+            counterEl.textContent = `${len}/200`;
+            counterEl.classList.toggle('is-over', len > 200);
+            counterEl.classList.toggle('is-warn', len >= 170 && len <= 200);
+        }
         if (len > 200) {
             input.classList.add('has-error');
             if (errEl) {
                 errEl.style.display = 'flex';
-                errEl.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">error</span> Additional notes cannot exceed 200 characters (${len}/200).`;
+                errEl.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1rem; vertical-align: middle;">error</span> Additional notes cannot exceed 200 characters (${len}/200).`;
             }
             return false;
         } else {
@@ -2050,10 +2225,40 @@
 
         if (friendGroupInput) {
             friendGroupInput.addEventListener('input', validateFriendGroup);
+            validateFriendGroup();
         }
         if (notesInput) {
             notesInput.addEventListener('input', validateNotes);
+            validateNotes();
         }
+    }
+
+    function setupCalendarMenuDropdown() {
+        const trigger = document.getElementById('btn-already-registered-calendar');
+        const menu = document.getElementById('already-registered-cal-menu');
+        const wrap = document.getElementById('already-registered-cal-wrap');
+        if (!trigger || !menu || !wrap) return;
+
+        function closeMenu() {
+            menu.hidden = true;
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        trigger.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const willOpen = menu.hidden;
+            menu.hidden = !willOpen;
+            trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        menu.addEventListener('click', (ev) => ev.stopPropagation());
+        document.addEventListener('click', closeMenu);
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape' && !menu.hidden) {
+                closeMenu();
+                trigger.focus();
+            }
+        });
     }
 
     function setupFieldHelpPopovers() {
@@ -2467,6 +2672,7 @@
             document.querySelectorAll('#chips-phantom-lvl .chip-btn').forEach(b => {
                 setChipSelected(b, lvlJobs.includes(b.getAttribute('data-job')));
             });
+            updatePhantomLvlCounter();
         } else if (contentType === 'BA') {
             const logosExp = Array.isArray(p.logos_actions_exp) ? p.logos_actions_exp : [];
             document.querySelectorAll('#chips-logos-exp .chip-btn').forEach(b => {
@@ -2541,6 +2747,8 @@
                     renderPartyPreferences(contentType);
                     renderDynamicJobSections();
                     clearFormOutdatedHighlights(fieldsSection);
+                    const saveChk = document.getElementById('chk-save-prefs');
+                    if (saveChk) saveChk.checked = false;
                     banner.style.display = 'none';
                 };
             }
@@ -2691,15 +2899,6 @@
         const dt = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)));
         if (Number.isNaN(dt.getTime())) return dateStr;
         return dt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-    }
-
-    function formatStatsFullDate(dateStr) {
-        if (!dateStr) return '';
-        const parts = String(dateStr).slice(0, 10).split('-');
-        if (parts.length !== 3) return dateStr;
-        const dt = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)));
-        if (Number.isNaN(dt.getTime())) return dateStr;
-        return dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     }
 
     function getRaidBadgeStyle(raid) {
@@ -3101,13 +3300,14 @@
 
         if (pendingVerification && pendingVerification.code) {
             const p = pendingVerification;
-            const lodestoneUrl = p.url || `https://eu.finalfantasyxiv.com/lodestone/character/${encodeURIComponent(p.char_id || '')}/`;
+            const lodestoneUrl = safeHttpUrl(p.url) || `https://eu.finalfantasyxiv.com/lodestone/character/${encodeURIComponent(p.char_id || '')}/`;
+            const safeAvatar = safeHttpUrl(p.avatar);
             container.innerHTML = `
                 ${headerHtml}
                 ${alertHtml}
                 <div class="verify-char-preview">
                     <div class="verify-char-preview-left">
-                        ${p.avatar ? `<img src="${escapeHtml(p.avatar)}" alt="" class="verify-char-avatar" />` : ''}
+                        ${safeAvatar ? `<img src="${escapeHtml(safeAvatar)}" alt="" class="verify-char-avatar" />` : ''}
                         <div>
                             <div class="verify-char-name">${escapeHtml(p.char_name || 'Character')}</div>
                             <div class="verify-char-meta">${p.server ? `${escapeHtml(p.server)} • ` : ''}Lodestone ID: ${escapeHtml(p.char_id || '')}</div>
@@ -3162,13 +3362,17 @@
                 copyBtn.onclick = async () => {
                     try {
                         await navigator.clipboard.writeText(p.code);
-                        copyBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">check</span><span>Copied!</span>`;
+                        copyBtn.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1rem;">check</span><span>Copied!</span>`;
                         setTimeout(() => {
                             if (document.getElementById('btn-verify-copy-code')) {
-                                copyBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem;">content_copy</span><span>Copy Code</span>`;
+                                copyBtn.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1rem;">content_copy</span><span>Copy Code</span>`;
                             }
                         }, 1800);
-                    } catch (e) {}
+                    } catch (e) {
+                        if (typeof window.alnrToast === 'function') {
+                            window.alnrToast('Could not copy automatically. Please copy the code manually.', 'error');
+                        }
+                    }
                 };
             }
 
@@ -3198,7 +3402,7 @@
             <div class="form-group" style="margin-bottom: 1rem;">
                 <label class="form-label" for="input-verify-lodestone">Lodestone Character URL or ID</label>
                 <div class="verify-input-row">
-                    <input type="text" id="input-verify-lodestone" class="input-text" placeholder="https://eu.finalfantasyxiv.com/lodestone/character/12345678/" ${verifyBusy ? 'disabled' : ''} />
+                    <input type="text" id="input-verify-lodestone" class="input-text" value="${escapeHtml(verifyDraftInput)}" placeholder="https://eu.finalfantasyxiv.com/lodestone/character/12345678/" ${verifyBusy ? 'disabled' : ''} />
                     <button type="button" class="btn-submit-signup prefs-btn-save-tab" id="btn-verify-start" ${verifyBusy ? 'disabled' : ''}>
                         <span class="material-symbols-outlined" style="font-size: 1.05rem;">search</span>
                         <span>${verifyBusy ? 'Looking Up...' : 'Find Character'}</span>
@@ -3237,6 +3441,7 @@
         if (verifyBusy) return;
         const inputEl = document.getElementById('input-verify-lodestone');
         const raw = inputEl ? inputEl.value.trim() : '';
+        verifyDraftInput = raw;
         if (!raw) {
             verifyAlert = { type: 'error', msg: 'Please enter your Lodestone profile link or Character ID.' };
             renderVerifyTab();
@@ -3390,7 +3595,7 @@
         if (initialProfileTab) params.set('tab', initialProfileTab);
         if (initialPrefsTab) params.set('raid', initialPrefsTab);
         const qs = params.toString();
-        window.location.href = `profile.html${qs ? '?' + qs : ''}`;
+        window.location.href = `/profile${qs ? '?' + qs : ''}`;
     }
 
     function openPrefsModal(initialTab) {
@@ -3457,7 +3662,9 @@
 
         // Update active tab button
         document.querySelectorAll('#prefs-content-tabs .prefs-tab-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-pref-tab') === contentType);
+            const isActive = btn.getAttribute('data-pref-tab') === contentType;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
 
         const saveBtnText = document.getElementById('btn-prefs-save-tab-text');
@@ -3684,16 +3891,9 @@
         if (playableContainer) {
             playableContainer.querySelectorAll('.chip-btn').forEach(btn => {
                 btn.onclick = () => {
-                    const roleId = btn.getAttribute('data-role');
                     btn.removeAttribute('data-auto-preferred');
-                    if (roleId === 'Any') {
-                        const isSelected = toggleChipSelected(btn);
-                        if (isSelected) {
-                            playableContainer.querySelectorAll('.chip-btn:not([data-role="Any"])').forEach(b => {
-                                b.removeAttribute('data-auto-preferred');
-                                setChipSelected(b, true);
-                            });
-                        }
+                    if (typeof _u.syncAnyRoleChips === 'function') {
+                        _u.syncAnyRoleChips(playableContainer, btn);
                     } else {
                         toggleChipSelected(btn);
                     }
@@ -4045,13 +4245,21 @@
             };
         });
 
-        // 2. Character limit validation listeners & inline field help popovers
+        // 2. Character limit validation listeners, inline field help popovers & calendar menu
         setupCharacterLimitValidations();
         setupFieldHelpPopovers();
+        setupCalendarMenuDropdown();
 
-        // 3. Submit & Inline Save Preferences buttons
+        // 3. Submit (<form> + button) & Inline Save Preferences buttons
+        const detailsForm = document.getElementById('signup-details-form');
+        if (detailsForm) {
+            detailsForm.addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                submitSignup();
+            });
+        }
         const submitBtn = document.getElementById('btn-submit-form');
-        if (submitBtn) {
+        if (submitBtn && !detailsForm) {
             submitBtn.onclick = submitSignup;
         }
         const savePrefsInlineBtn = document.getElementById('btn-save-prefs-inline');
@@ -4244,6 +4452,17 @@
         if (!currentUser) {
             await verifyExistingSession();
         }
+        const bootLoading = document.getElementById('profile-boot-loading');
+        if (bootLoading) bootLoading.style.display = 'none';
+
+        // Kick off /api/public/signups/my immediately in parallel with eventsPromise
+        let preFetchMySignupsPromise = null;
+        if (currentUser) {
+            preFetchMySignupsPromise = fetch(`${getApiUrl()}/api/public/signups/my`, { credentials: 'include' })
+                .then(r => (r.ok ? r.json().then(d => d.signups || []) : null))
+                .catch(() => null);
+        }
+
         renderAuthBanner();
         updatePrefsCogBadge();
 
@@ -4261,6 +4480,7 @@
         }
 
         await eventsPromise;
-        await loadMySignups();
+        const preFetched = preFetchMySignupsPromise ? await preFetchMySignupsPromise : null;
+        await loadMySignups(Array.isArray(preFetched) ? preFetched : undefined);
     });
 })();

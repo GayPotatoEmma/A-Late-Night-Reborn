@@ -995,16 +995,11 @@
     wrap.appendChild(pillBtn);
     wrap.appendChild(popover);
 
-    var discordBtn = headerInner.querySelector('.header-discord');
-    if (discordBtn && discordBtn.parentNode === headerInner) {
-      headerInner.insertBefore(wrap, discordBtn);
+    var liveAnchor = document.getElementById('header-search-btn') || headerInner.querySelector('.theme-menu-wrapper') || document.getElementById('theme-toggle') || document.getElementById('header-profile-wrap');
+    if (liveAnchor && liveAnchor.parentNode === headerInner) {
+      headerInner.insertBefore(wrap, liveAnchor);
     } else {
-      var profWrap = document.getElementById('header-profile-wrap');
-      if (profWrap && profWrap.parentNode === headerInner) {
-        headerInner.insertBefore(wrap, profWrap);
-      } else {
-        headerInner.appendChild(wrap);
-      }
+      headerInner.appendChild(wrap);
     }
 
     function toggleLivePopover(force) {

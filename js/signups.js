@@ -1654,7 +1654,7 @@
                         const safeRoster = safeHttpUrl(s.roster_image_url);
                         if (safeRoster) {
                             linkItems.push(`
-                                <button type="button" class="my-signup-quick-link is-roster js-open-roster-btn" data-signup-idx="${idx}">
+                                <button type="button" class="my-signup-quick-link is-roster js-open-roster-btn" data-signup-idx="${idx}" title="View roster">
                                     <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
                                     <span>View Roster</span>
                                 </button>
@@ -1663,13 +1663,13 @@
                         const calUrl = safeHttpUrl(s.gcal_url || buildFallbackGcalUrl(matchedEvent || s));
                         if (calUrl) {
                             linkItems.push(`
-                                <a href="${escapeHtml(calUrl)}" target="_blank" rel="noopener noreferrer" class="my-signup-quick-link is-calendar" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
+                                <a href="${escapeHtml(calUrl)}" target="_blank" rel="noopener noreferrer" class="my-signup-quick-link is-calendar" title="Add to Google Calendar" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
                                     <span class="material-symbols-outlined" aria-hidden="true">calendar_add_on</span>
                                     <span>Google Cal</span>
                                 </a>
                             `);
                             linkItems.push(`
-                                <button type="button" class="my-signup-quick-link is-calendar js-download-ics-btn" data-signup-idx="${idx}">
+                                <button type="button" class="my-signup-quick-link is-calendar js-download-ics-btn" data-signup-idx="${idx}" title="Download .ics for Apple / Outlook">
                                     <span class="material-symbols-outlined" aria-hidden="true">download</span>
                                     <span>.ics</span>
                                 </button>
@@ -1681,7 +1681,7 @@
                     }
 
                     return `
-                        <div class="my-signup-item raid-${escapeHtml(typeBadgeClass)} ds-card-enter" style="--ds-i: ${Math.min(idx, 10)};" data-signup-idx="${idx}" role="button" tabindex="0" title="Click to view full application details">
+                        <div class="my-signup-item raid-${escapeHtml(typeBadgeClass)} ds-card-enter" style="--ds-i: ${Math.min(idx, 10)};" data-signup-idx="${idx}" role="button" tabindex="0">
                             <div class="my-signup-item-top">
                                 <div class="my-signup-item-title-row">
                                     <span class="run-type-badge ${escapeHtml(typeBadgeClass)}">${escapeHtml(badgeLabel)}</span>

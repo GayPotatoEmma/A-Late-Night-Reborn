@@ -84,16 +84,40 @@
     return 'https://calendar.google.com/calendar/render?' + params.toString();
   }
 
+  function parseGcalDates(gcalUrl) {
+    if (!gcalUrl) return null;
+    try {
+      var u = new URL(String(gcalUrl));
+      var dates = u.searchParams.get('dates') || '';
+      var m = dates.match(/^(\d{8}T\d{6}Z)\/(\d{8}T\d{6}Z)$/);
+      if (m) {
+        return { startStr: m[1], endStr: m[2], text: u.searchParams.get('text') || '' };
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function downloadEventIcs(evOrSignup) {
-    if (!evOrSignup || !evOrSignup.start_time) return false;
+    if (!evOrSignup) return false;
+    var gcalParsed = parseGcalDates(evOrSignup.gcal_url);
+    var startStr = '';
+    var endStr = '';
     var startMs = Number(evOrSignup.start_time) * 1000;
-    if (!Number.isFinite(startMs) || startMs <= 0) return false;
-    var endMs = startMs + 3 * 3600 * 1000;
-    var title = String(evOrSignup.name || evOrSignup.run_name || 'ALNR Community Run').trim();
-    var uidBase = String(evOrSignup.event_id || evOrSignup.id || evOrSignup.run_key || startMs).replace(/[^a-zA-Z0-9_-]/g, '');
+
+    if (gcalParsed) {
+      startStr = gcalParsed.startStr;
+      endStr = gcalParsed.endStr;
+    } else {
+      if (!Number.isFinite(startMs) || startMs <= 0) return false;
+      var endMs = evOrSignup.end_time ? Number(evOrSignup.end_time) * 1000 : (startMs + 3 * 3600 * 1000);
+      if (!Number.isFinite(endMs) || endMs <= startMs) endMs = startMs + 3 * 3600 * 1000;
+      startStr = formatUtcIcsDate(startMs);
+      endStr = formatUtcIcsDate(endMs);
+    }
+
+    var title = String(evOrSignup.name || evOrSignup.run_name || (gcalParsed && gcalParsed.text) || 'ALNR Community Run').trim();
+    var uidBase = String(evOrSignup.event_id || evOrSignup.id || evOrSignup.run_key || startStr).replace(/[^a-zA-Z0-9_-]/g, '');
     var nowStr = formatUtcIcsDate(Date.now());
-    var startStr = formatUtcIcsDate(startMs);
-    var endStr = formatUtcIcsDate(endMs);
     var descParts = ['A Late Night Reborn community run on EU.'];
     if (evOrSignup.character_name) descParts.push('Character: ' + evOrSignup.character_name);
     if (evOrSignup.assigned_party_label) descParts.push('Assigned Party: ' + evOrSignup.assigned_party_label);

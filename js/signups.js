@@ -444,7 +444,7 @@
                     const calIcsBtn = document.getElementById('already-registered-cal-ics');
                     const calDropdown = document.getElementById('already-registered-cal-menu');
                     const calTrigger = document.getElementById('btn-already-registered-calendar');
-                    const calUrl = safeHttpUrl(existingSignup.gcal_url || buildFallbackGcalUrl(selectedEvent));
+                    const calUrl = safeHttpUrl(existingSignup.gcal_url || (selectedEvent && selectedEvent.gcal_url) || buildFallbackGcalUrl(selectedEvent));
                     if (calWrap) {
                         if (calUrl && !existingSignup.is_cancelled) {
                             calWrap.style.display = 'inline-flex';
@@ -454,7 +454,7 @@
                                     if (calDropdown) calDropdown.hidden = true;
                                     if (calTrigger) calTrigger.setAttribute('aria-expanded', 'false');
                                     if (typeof _u.downloadEventIcs === 'function') {
-                                        _u.downloadEventIcs(Object.assign({}, selectedEvent || {}, existingSignup));
+                                        _u.downloadEventIcs(Object.assign({}, selectedEvent || {}, existingSignup, { gcal_url: calUrl }));
                                     }
                                 };
                             }
@@ -1733,7 +1733,7 @@
                         if (!s) return;
                         const matched = allEvents.find(ev => matchSignupToEvent(s, ev));
                         if (typeof _u.downloadEventIcs === 'function') {
-                            _u.downloadEventIcs(Object.assign({}, matched || {}, s));
+                            _u.downloadEventIcs(Object.assign({}, matched || {}, s, { gcal_url: s.gcal_url || (matched && matched.gcal_url) || '' }));
                         }
                     };
                 });
@@ -2085,7 +2085,7 @@
         if (modalIcsBtn) {
             modalIcsBtn.onclick = () => {
                 if (typeof _u.downloadEventIcs === 'function') {
-                    _u.downloadEventIcs(Object.assign({}, matchedEvent || {}, signup));
+                    _u.downloadEventIcs(Object.assign({}, matchedEvent || {}, signup, { gcal_url: calUrl }));
                 }
             };
         }

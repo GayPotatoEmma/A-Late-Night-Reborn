@@ -4333,13 +4333,11 @@ html[data-theme$="-lite"] .ds-anim-orb-3 {
   background: #5865F2;
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: 0 12px 32px rgba(88, 101, 242, 0.42);
 }
 
 .ds-home-sky .hero-cta-btn.is-discord:hover {
   background: #4752c4;
   color: #ffffff;
-  box-shadow: 0 16px 38px rgba(88, 101, 242, 0.54);
 }
 
 .ds-home-sky .hero-discord-icon {

@@ -341,13 +341,22 @@
         return typeof _u.buildFallbackGcalUrl === 'function' ? _u.buildFallbackGcalUrl(ev) : '';
     }
 
+    function formatAssignedJobDisplay(signup, detailed = false) {
+        if (!signup) return '';
+        const isHidden = Boolean(signup.assigned_job_hidden) || String(signup.assigned_job || '').trim() === '???';
+        if (isHidden) {
+            return detailed ? '??? (Revealed at start)' : '???';
+        }
+        return signup.assigned_job || '';
+    }
+
     function formatAssignmentCallout(signup) {
         if (!signup) return '';
         if (signup.roster_status === 'selected') {
             const parts = [
                 signup.assigned_party_label || (signup.assigned_party ? `Party ${signup.assigned_party}` : ''),
                 signup.assigned_role || '',
-                signup.assigned_job || ''
+                formatAssignedJobDisplay(signup, false)
             ].filter(Boolean);
             return parts.length ? `Your Spot: ${parts.join(' • ')}` : 'Selected for Main Roster';
         }
@@ -420,7 +429,7 @@
                                 const assignParts = [
                                     existingSignup.assigned_party_label || (existingSignup.assigned_party ? `Party ${existingSignup.assigned_party}` : ''),
                                     existingSignup.assigned_role || '',
-                                    existingSignup.assigned_job || ''
+                                    formatAssignedJobDisplay(existingSignup, false)
                                 ].filter(Boolean);
                                 chipHtml = `<span class="already-registered-status-chip is-selected"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:1rem;">verified</span> Selected: ${escapeHtml(assignParts.join(' • ') || 'Main Roster')}</span>`;
                             } else if (rStatus === 'standby') {
@@ -1625,7 +1634,7 @@
                             const assignParts = [
                                 s.assigned_party_label || (s.assigned_party ? `Party ${s.assigned_party}` : ''),
                                 s.assigned_role || '',
-                                s.assigned_job || ''
+                                formatAssignedJobDisplay(s, false)
                             ].filter(Boolean);
                             const assignSummary = assignParts.length > 0 ? assignParts.join(' • ') : 'Main Roster';
                             rosterBannerHtml = `
@@ -1958,10 +1967,10 @@
                                 <span class="modal-sublabel">Assigned Role</span>
                                 <strong class="modal-subvalue">${escapeHtml(signup.assigned_role || 'Assigned')}</strong>
                             </div>
-                            ${signup.assigned_job ? `
+                            ${(signup.assigned_job || signup.assigned_job_hidden) ? `
                             <div class="modal-roster-assign-chip">
                                 <span class="modal-sublabel">Assigned ${escapeHtml(jobTypeLabel)}</span>
-                                <strong class="modal-subvalue">${escapeHtml(signup.assigned_job)}</strong>
+                                <strong class="modal-subvalue">${escapeHtml(formatAssignedJobDisplay(signup, true))}</strong>
                             </div>` : ''}
                         </div>
                         ${modalLinksRow}

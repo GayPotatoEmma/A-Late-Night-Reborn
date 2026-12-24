@@ -364,6 +364,22 @@
         return '';
     }
 
+    function syncUserFieldsToForm(overwriteCharName = false) {
+        const nameInput = document.getElementById('input-char-name');
+        const discordInput = document.getElementById('input-discord-name');
+        if (currentUser) {
+            if (nameInput && currentUser.character_name && (overwriteCharName || !nameInput.value.trim())) {
+                nameInput.value = currentUser.character_name;
+            }
+            if (discordInput) {
+                discordInput.value = currentUser.username || '';
+                discordInput.disabled = true;
+            }
+        } else if (discordInput) {
+            discordInput.disabled = false;
+        }
+    }
+
     function updateSignupAuthVisibility() {
         const fieldsSection = document.getElementById('signup-fields-section');
         const connectPrompt = document.getElementById('signup-connect-prompt');
@@ -505,6 +521,7 @@
             } else {
                 if (alreadyRegisteredBox) alreadyRegisteredBox.style.display = 'none';
                 if (fieldsSection) fieldsSection.style.display = 'block';
+                syncUserFieldsToForm(false);
             }
 
         } else if (currentUser && !currentUser.is_in_guild) {
@@ -923,18 +940,7 @@
         const contentType = selectedEvent.content_type;
 
         // Auto-fill Character Name and Discord Name
-        const nameInput = document.getElementById('input-char-name');
-        const discordInput = document.getElementById('input-discord-name');
-
-        if (currentUser) {
-            if (currentUser.character_name) {
-                nameInput.value = currentUser.character_name;
-            }
-            discordInput.value = currentUser.username;
-            discordInput.disabled = true;
-        } else {
-            discordInput.disabled = false;
-        }
+        syncUserFieldsToForm(true);
 
         // Reset Friend Group and Additional Notes
         const friendGroupInput = document.getElementById('input-friend-group');

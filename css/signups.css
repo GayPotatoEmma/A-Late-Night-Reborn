@@ -681,15 +681,17 @@
 }
 
 .input-text:focus, .input-select:focus, .input-textarea:focus {
-  border-color: var(--accent-purple);
-  box-shadow: 0 0 14px rgba(178, 145, 247, 0.3);
-  background: rgba(15, 17, 40, 0.8);
+  border-color: var(--ds-ftm, var(--accent-purple));
+  box-shadow: 0 0 0 3px rgba(129, 82, 220, 0.18);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
 }
 
-.input-text:disabled {
-  opacity: 0.7;
+.input-text:disabled, .input-select:disabled, .input-textarea:disabled {
+  opacity: 0.8;
   cursor: not-allowed;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--ds-surface-soft);
+  color: var(--ds-ink-muted);
 }
 
 .input-textarea {
@@ -3859,8 +3861,18 @@ body.ds-page-signups .signup-empty-state-body {
 .input-text:focus,
 .input-select:focus,
 .input-textarea:focus {
+  background: var(--ds-surface);
+  color: var(--ds-ink);
   border-color: var(--ds-ftm);
   box-shadow: 0 0 0 3px rgba(129, 82, 220, 0.18);
+}
+
+.input-text:disabled,
+.input-select:disabled,
+.input-textarea:disabled {
+  background: var(--ds-surface-soft);
+  color: var(--ds-ink-muted);
+  opacity: 0.82;
 }
 
 .chip-btn,
